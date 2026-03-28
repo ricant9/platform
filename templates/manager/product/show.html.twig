@@ -1,0 +1,310 @@
+{# templates/manager/product/show.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} - Product Details{% endblock %}
+
+{% block body_class %}manager-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/manager_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-ice-cream me-2"></i> Product Details
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('manager_product_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <div class="btn-group">
+                        <a href="{{ path('manager_product_edit', {'id': product.id}) }}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i> Edit
+                        </a>
+                        <form method="post" action="{{ path('manager_product_delete', {'id': product.id}) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash me-1"></i> Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <!-- Left Column: Product Details -->
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-info-circle me-2"></i> Product Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Product Name:</th>
+                                            <td><strong>{{ product.name }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Category:</th>
+                                            <td>
+                                                <span class="badge bg-secondary">{{ product.category|title }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Price:</th>
+                                            <td>
+                                                <span class="badge bg-primary fs-6">${{ product.price|number_format(2) }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Status:</th>
+                                            <td>
+                                                {% if product.isActive %}
+                                                <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Inactive</span>
+                                                {% endif %}
+                                                {% if product.isLimited %}
+                                                <span class="badge bg-warning ms-1">Limited Edition</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Created:</th>
+                                            <td>{{ product.createdAt|date('F j, Y g:i A') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Last Updated:</th>
+                                            <td>
+                                                {% if product.updatedAt %}
+                                                {{ product.updatedAt|date('F j, Y g:i A') }}
+                                                {% else %}
+                                                <span class="text-muted">Never updated</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Product ID:</th>
+                                            <td><code>#{{ product.id }}</code></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            {% if product.description %}
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">
+                                    <i class="fas fa-align-left me-2"></i> Description
+                                </h6>
+                                <p class="mb-0">{{ product.description }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Stock Information -->
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-boxes me-2"></i> Stock Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if product.stock %}
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div class="display-4 fw-bold {% if product.currentStock == 0 %}text-danger{% elseif product.currentStock <= 10 %}text-warning{% else %}text-success{% endif %}">
+                                        {{ product.currentStock }}
+                                    </div>
+                                    <div class="text-muted">Current Stock</div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div class="display-4 fw-bold text-primary">
+                                        {{ product.stock.minimumStockLevel }}
+                                    </div>
+                                    <div class="text-muted">Minimum Level</div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <div class="display-4 fw-bold text-secondary">
+                                        {{ product.stock.lastUpdated|date('m/d') }}
+                                    </div>
+                                    <div class="text-muted">Last Updated</div>
+                                </div>
+                            </div>
+
+                            <!-- Stock Status -->
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">Stock Status</h6>
+                                {% if product.currentStock == 0 %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <strong>Out of Stock!</strong> This product needs immediate restocking.
+                                </div>
+                                {% elseif product.currentStock <= product.stock.minimumStockLevel %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Low Stock Alert!</strong> This product is below minimum stock level.
+                                </div>
+                                {% else %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <strong>Stock Level Good</strong> This product has sufficient stock.
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>No Stock Information Available</strong>
+                                <p class="mb-0 mt-2">This product doesn't have stock information. Please add stock details.</p>
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-4">
+                                <a href="{{ path('manager_stock_edit', {'id': product.stock.id}) }}" class="btn btn-primary">
+                                    <i class="fas fa-edit me-1"></i> Update Stock
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Actions & Stats -->
+                <div class="col-md-4">
+                    <!-- Quick Actions Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bolt me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ path('manager_product_edit', {'id': product.id}) }}" class="btn btn-warning">
+                                    <i class="fas fa-edit me-2"></i> Edit Product
+                                </a>
+                                
+                                <!-- Toggle Active Status -->
+                                <form method="post" action="{{ path('manager_product_toggle_active', {'id': product.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle-active' ~ product.id) }}">
+                                    <button type="submit" class="btn btn-{{ product.isActive ? 'warning' : 'success' }} w-100">
+                                        <i class="fas fa-{{ product.isActive ? 'ban' : 'check' }} me-2"></i>
+                                        {{ product.isActive ? 'Deactivate' : 'Activate' }} Product
+                                    </button>
+                                </form>
+
+                                <a href="{{ path('manager_stock_edit', {'id': product.stock.id}) }}" class="btn btn-info">
+                                    <i class="fas fa-box me-2"></i> Manage Stock
+                                </a>
+
+                                <!-- Delete Button -->
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="fas fa-trash me-2"></i> Delete Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Stats Card -->
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-2"></i> Product Stats
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Availability</span>
+                                    <span class="badge bg-{{ product.availabilityColor }}">
+                                        {{ product.availability|replace('_', ' ')|title }}
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Category</span>
+                                    <span class="badge bg-secondary">{{ product.category|title }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Price</span>
+                                    <span class="fw-bold">${{ product.price|number_format(2) }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Limited Edition</span>
+                                    {% if product.isLimited %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                    <i class="fas fa-times text-muted"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong>{{ product.name }}</strong>?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All associated stock information will also be deleted.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ path('manager_product_delete', {'id': product.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                    <button type="submit" class="btn btn-danger">Delete Product</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

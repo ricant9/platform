@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sign Up - G's Ice Cream{% endblock %}
+
+{% block body_class %}auth-page register-page{% endblock %}
+
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+<div class="auth-container">
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <!-- Logo and Header -->
+            <div class="auth-header text-center mb-4">
+                <a href="{{ path('app_home') }}" class="auth-logo">
+                    <i class="fas fa-ice-cream"></i>
+                    <h1 class="h3 mb-0">G's Ice Cream</h1>
+                </a>
+                <h2 class="auth-title">Join Our Sweet Family</h2>
+                <p class="auth-subtitle">Create an account to start earning points and get a free scoop on your birthday.</p>
+            </div>
+
+            <!-- Registration Form -->
+            <div class="auth-form">
+                <h3 class="form-title">Create Account</h3>
+                <p class="form-subtitle mb-4">Fill in your details to get started</p>
+
+                <form method="post" class="needs-validation" novalidate>
+                    {% if app.user %}
+                        <div class="mb-3">
+                            <div class="alert alert-info">
+                                You are already logged in as {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}">Logout</a> to create a new account.
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% for message in app.flashes('success') %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+
+                    <!-- Full Name Field -->
+                    <div class="form-group mb-3">
+                        <label for="full_name" class="form-label">Full Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" name="full_name" id="full_name" 
+                                   class="form-control" placeholder="Erica Gumapac" required>
+                        </div>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="form-group mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" name="email" id="email" 
+                                   class="form-control" placeholder="emailadd@gmail.com" required>
+                        </div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="form-group mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" name="password" id="password" 
+                                   class="form-control" placeholder="••••••••" required>
+                            {# <button class="btn btn-outline-secondary toggle-password" type="button">
+                                <i class="fas fa-eye"></i> #}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="form-group mb-4">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" name="confirm_password" id="confirm_password" 
+                                   class="form-control" placeholder="••••••••" required>
+                            {# <button class="btn btn-outline-secondary toggle-password" type="button">
+                                <i class="fas fa-eye"></i> #}
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Phone Field (Optional) -->
+                    <div class="form-group mb-3">
+                        <label for="phone" class="form-label">Phone (Optional)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            <input type="text" name="phone" id="phone" 
+                                   class="form-control" placeholder="09123456789">
+                        </div>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <div class="form-group mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="agree_terms" id="agree_terms" required>
+                            <label class="form-check-label" for="agree_terms">
+                                I agree to the <a href="#" class="terms-link">Terms and Privacy Policy</a>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button class="btn btn-primary w-100 py-3 mb-4" type="submit">
+                        <i class="fas fa-user-plus me-2"></i> Create Account
+                    </button>
+
+                    <!-- Divider -->
+                    <div class="divider">
+                        <span>OR CONTINUE WITH</span>
+                    </div>
+
+                    <!-- Social Login Buttons -->
+                    <div class="social-login-buttons">
+                        <a href="#" class="btn btn-google">
+                            <i class="fab fa-google me-2"></i> Google
+                        </a>
+                        <a href="#" class="btn btn-facebook">
+                            <i class="fab fa-facebook-f me-2"></i> Facebook
+                        </a>
+                    </div>
+
+                    <!-- Sign In Link -->
+                    <div class="auth-footer text-center mt-4">
+                        <p class="mb-0">Already have an account? 
+                            <a href="{{ path('app_signin') }}" class="auth-link">Sign in</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="auth-copyright text-center mt-4">
+            <p class="text-muted">&copy; 2025 G's Ice Cream. All rights reserved.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle password visibility for all password fields
+    document.querySelectorAll('.toggle-password').forEach(button => {
+        button.addEventListener('click', function() {
+            const input = this.closest('.input-group').querySelector('input');
+            const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+            input.setAttribute('type', type);
+            this.querySelector('i').classList.toggle('fa-eye');
+            this.querySelector('i').classList.toggle('fa-eye-slash');
+        });
+    });
+
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+});
+</script>
+{% endblock %}

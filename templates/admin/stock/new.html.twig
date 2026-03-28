@@ -1,0 +1,312 @@
+{# templates/admin/stock/new.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Add Stock - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-plus-circle me-2"></i> Add Stock Entry
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_stock_index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-box me-2"></i> Stock Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> Stock entries are usually created automatically when products are added. 
+                                Use this form only if you need to manually create stock for an existing product.
+                            </div>
+
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Select Product</label>
+                                <select class="form-select select2" id="product_select" required>
+                                    <option value="">Choose a product...</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.id }}" 
+                                            data-price="{{ product.price }}"
+                                            data-category="{{ product.category }}"
+                                            data-description="{{ product.description|default('') }}">
+                                        {{ product.name }} - ${{ product.price|number_format(2) }} ({{ product.category|title }})
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Products without existing stock will be listed here</div>
+                            </div>
+
+                            <div id="product-info" class="card bg-light mb-4" style="display: none;">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h5 id="product-name" class="mb-1"></h5>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span id="product-category" class="badge bg-secondary me-2"></span>
+                                                <span id="product-price" class="badge bg-primary"></span>
+                                            </div>
+                                            <p id="product-description" class="text-muted small mb-0"></p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="display-4 fw-bold text-secondary" id="current-stock">0</div>
+                                            <small class="text-muted">Current Stock</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    {{ form_row(form.quantity, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'min': 0,
+                                            'placeholder': 'Enter initial stock quantity'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.minimumStockLevel, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'min': 1,
+                                            'placeholder': 'Set minimum stock level'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <!-- Hidden product field -->
+                            {{ form_row(form.product, {
+                                'attr': {
+                                    'class': 'form-control',
+                                    'style': 'display: none;'
+                                }
+                            }) }}
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('admin_stock_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary" id="submit-btn" disabled>
+                                    <i class="fas fa-save me-1"></i> Create Stock Entry
+                                </button>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Help -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-question-circle me-2"></i> Stock Creation Guide
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb me-2"></i> Quick Tips</h6>
+                                <ul class="mb-0 small">
+                                    <li>Select a product without existing stock</li>
+                                    <li>Set initial stock quantity</li>
+                                    <li>Define minimum stock level for alerts</li>
+                                    <li>Stock will be tracked automatically</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i> Important Notes</h6>
+                                <ul class="mb-0 small">
+                                    <li>Most products have stock created automatically</li>
+                                    <li>Use this only for special cases</li>
+                                    <li>Stock updates are logged in activity logs</li>
+                                    <li>Low stock alerts are sent automatically</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle me-2"></i> Best Practices</h6>
+                                <ul class="mb-0 small">
+                                    <li>Set minimum level based on sales history</li>
+                                    <li>Consider seasonal demand variations</li>
+                                    <li>Regularly review stock levels</li>
+                                    <li>Use automated reordering when possible</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Level Reference -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-2"></i> Stock Level Reference
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Out of Stock</span>
+                                        <span class="badge bg-danger">0 units</span>
+                                    </div>
+                                    <small class="text-muted d-block">Immediate restocking required</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Low Stock</span>
+                                        <span class="badge bg-warning">1-10 units</span>
+                                    </div>
+                                    <small class="text-muted d-block">Restock soon to avoid shortages</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>Moderate Stock</span>
+                                        <span class="badge bg-info">11-30 units</span>
+                                    </div>
+                                    <small class="text-muted d-block">Adequate for normal demand</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>High Stock</span>
+                                        <span class="badge bg-success">31+ units</span>
+                                    </div>
+                                    <small class="text-muted d-block">Sufficient for peak periods</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Select2
+    $('.select2').select2({
+        theme: 'bootstrap-5',
+        width: '100%',
+        placeholder: 'Choose a product...'
+    });
+
+    // Product selection handler
+    const productSelect = document.getElementById('product_select');
+    const productInfo = document.getElementById('product-info');
+    const productIdField = document.getElementById('stock_product');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    if (productSelect) {
+        productSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            
+            if (selectedOption.value) {
+                // Show product info
+                productInfo.style.display = 'block';
+                document.getElementById('product-name').textContent = selectedOption.text.split(' - ')[0];
+                document.getElementById('product-category').textContent = selectedOption.dataset.category?.toUpperCase() || 'N/A';
+                document.getElementById('product-price').textContent = '$' + parseFloat(selectedOption.dataset.price || 0).toFixed(2);
+                document.getElementById('product-description').textContent = selectedOption.dataset.description || 'No description available';
+                
+                // Set product ID in hidden field
+                productIdField.value = selectedOption.value;
+                
+                // Enable submit button
+                submitBtn.disabled = false;
+                
+                // Check if product already has stock (in a real app, you'd check via AJAX)
+                // For now, we'll assume it doesn't
+                document.getElementById('current-stock').textContent = '0 (New)';
+                document.getElementById('current-stock').className = 'display-4 fw-bold text-secondary';
+            } else {
+                // Hide product info
+                productInfo.style.display = 'none';
+                productIdField.value = '';
+                submitBtn.disabled = true;
+            }
+        });
+    }
+
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+            
+            // Additional validation
+            if (!productIdField.value) {
+                event.preventDefault();
+                alert('Please select a product.');
+                productSelect.focus();
+                return false;
+            }
+        }, false);
+    });
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+
+    // Calculate suggested minimum level based on quantity
+    const quantityInput = document.querySelector('#stock_quantity');
+    const minLevelInput = document.querySelector('#stock_minimumStockLevel');
+    
+    if (quantityInput && minLevelInput) {
+        quantityInput.addEventListener('input', function() {
+            const quantity = parseInt(this.value) || 0;
+            
+            // Suggest minimum level (about 20% of quantity, but at least 5)
+            if (quantity > 0) {
+                const suggestedMin = Math.max(5, Math.round(quantity * 0.2));
+                if (!minLevelInput.value || parseInt(minLevelInput.value) > quantity) {
+                    minLevelInput.value = suggestedMin;
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

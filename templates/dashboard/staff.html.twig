@@ -1,0 +1,216 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Staff Dashboard - G's Ice Cream{% endblock %}
+
+{% block body_class %}staff-dashboard{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/staff_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Staff Dashboard</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <span class="badge bg-info">
+                        <i class="fas fa-user me-1"></i> {{ app.user.fullName }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Welcome Message -->
+            <div class="alert alert-info">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-info-circle fa-2x"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h5 class="alert-heading">Welcome, {{ app.user.fullName }}!</h5>
+                        <p class="mb-0">Here you can manage orders, check stock, and help customers. Use the sidebar to navigate different sections.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Orders Table with DataTables -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i> Pending Orders ({{ pendingOrders|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if pendingOrders|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-hover data-table" id="pendingOrdersTable">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Type</th>
+                                    <th>Placed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in pendingOrders %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ order.orderNumber }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-circle text-primary me-2"></i>
+                                            {{ order.user.fullName }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ order.itemCount }} items</span>
+                                    </td>
+                                    <td class="fw-bold">${{ order.totalPrice|number_format(2) }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ order.deliveryType|title }}</span>
+                                    </td>
+                                    <td>
+                                        {{ order.orderDate|date('h:i A') }}
+                                        <small class="d-block text-muted">{{ order.orderDate|date('M d, Y') }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ path('staff_order_show', {'id': order.id}) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <form method="post" action="{{ path('staff_order_accept', {'id': order.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('accept' ~ order.id) }}">
+                                                <button type="submit" class="btn btn-outline-success" data-bs-toggle="tooltip" title="Accept Order">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h5>No Pending Orders</h5>
+                        <p class="text-muted">All orders are processed. Great job!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Processing Orders Table with DataTables -->
+         
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">Recent Orders</h5>
+        <a href="{{ path('user_order_index') }}" class="btn btn-sm btn-outline-primary">View All Orders</a>
+    </div>
+    <div class="card-body">
+        {% if recentOrders|length > 0 %}
+        <div class="table-responsive">
+            <table class="table table-hover data-table" id="userOrdersTable">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recentOrders %}
+                    <tr>
+                        <td>
+                            <strong>{{ order.orderNumber }}</strong>
+                        </td>
+                        <td>{{ order.orderDate|date('M d, Y') }}</td>
+                        <td>{{ order.itemCount }} items</td>
+                        <td class="fw-bold">${{ order.totalPrice|number_format(2) }}</td>
+                        <td>
+                            <span class="badge bg-{{ order.statusColor }}">{{ order.status|title }}</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ path('user_order_show', {'id': order.id}) }}" class="btn btn-outline-primary" data-bs-toggle="tooltip" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if order.isPending %}
+                                <form method="post" action="{{ path('user_order_cancel', {'id': order.id}) }}" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ order.id) }}">
+                                    <button type="submit" class="btn btn-outline-danger" data-bs-toggle="tooltip" title="Cancel Order" onclick="return confirm('Are you sure you want to cancel this order?')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% if order.isCompleted %}
+                                <a href="{{ path('user_order_repeat', {'id': order.id}) }}" class="btn btn-outline-success" data-bs-toggle="tooltip" title="Repeat Order">
+                                    <i class="fas fa-redo"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+            <h5>No Orders Yet</h5>
+            <p class="text-muted mb-4">You haven't placed any orders yet.</p>
+            <a href="{{ path('user_order_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Place Your First Order
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h1 class="display-6 text-primary">{{ pendingOrders|length }}</h1>
+                            <p class="card-text">Pending Orders</p>
+                            <a href="{{ path('staff_order_pending') }}" class="btn btn-outline-primary btn-sm">View All</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h1 class="display-6 text-info">{{ processingOrders|length }}</h1>
+                            <p class="card-text">Processing Orders</p>
+                            <a href="{{ path('staff_order_index') }}" class="btn btn-outline-info btn-sm">View All</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h1 class="display-6 text-success">Today</h1>
+                            <p class="card-text">{{ "now"|date('F j, Y') }}</p>
+                            <a href="{{ path('staff_product_index') }}" class="btn btn-outline-success btn-sm">View Products</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

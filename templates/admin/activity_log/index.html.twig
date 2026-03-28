@@ -1,0 +1,349 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Activity Logs - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ asset('css/activity-logs.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-history me-2"></i> Activity Logs
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-cog me-1"></i> Actions
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <form method="post" action="{{ path('admin_activity_log_clear_old') }}" class="clear-old-logs-form">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-trash me-2"></i> Clear Old Logs
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <!-- Filter Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-filter me-2"></i> Filter Logs
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{{ path('admin_activity_log_filter') }}" class="row g-3 activity-filter-form">
+                        <div class="col-md-3">
+                            <label for="user" class="form-label">User (ID or Name)</label>
+                            <input type="text" class="form-control" id="user" name="user" value="{{ filters.user|default('') }}" placeholder="User ID or name...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="action" class="form-label">Action Type</label>
+                            <select class="form-select" id="action" name="action">
+                                <option value="">All Actions</option>
+                                <option value="login" {{ filters.action|default('') == 'login' ? 'selected' : '' }}>Login</option>
+                                <option value="logout" {{ filters.action|default('') == 'logout' ? 'selected' : '' }}>Logout</option>
+                                <option value="create_user" {{ filters.action|default('') == 'create_user' ? 'selected' : '' }}>Create User</option>
+                                <option value="update_user" {{ filters.action|default('') == 'update_user' ? 'selected' : '' }}>Update User</option>
+                                <option value="delete_user" {{ filters.action|default('') == 'delete_user' ? 'selected' : '' }}>Delete User</option>
+                                <option value="create_product" {{ filters.action|default('') == 'create_product' ? 'selected' : '' }}>Create Product</option>
+                                <option value="update_product" {{ filters.action|default('') == 'update_product' ? 'selected' : '' }}>Update Product</option>
+                                <option value="delete_product" {{ filters.action|default('') == 'delete_product' ? 'selected' : '' }}>Delete Product</option>
+                                <option value="create_order" {{ filters.action|default('') == 'create_order' ? 'selected' : '' }}>Create Order</option>
+                                <option value="update_order" {{ filters.action|default('') == 'update_order' ? 'selected' : '' }}>Update Order</option>
+                                <option value="delete_order" {{ filters.action|default('') == 'delete_order' ? 'selected' : '' }}>Delete Order</option>
+                                <option value="update_stock" {{ filters.action|default('') == 'update_stock' ? 'selected' : '' }}>Update Stock</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="date_from" class="form-label">From Date</label>
+                            <input type="date" class="form-control" id="date_from" name="date_from" value="{{ filters.date_from|default('') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="date_to" class="form-label">To Date</label>
+                            <input type="date" class="form-control" id="date_to" name="date_to" value="{{ filters.date_to|default('') }}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i> Filter Logs
+                            </button>
+                            <a href="{{ path('admin_activity_log_index') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i> Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+          <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">TOTAL LOGS</h6>
+                                    <h3 class="mb-0">{{ activity_logs|length }}</h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-history fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">LOGINS TODAY</h6>
+                                    <h3 class="mb-0">
+                                        {% set loginCount = 0 %}
+                                        {% set today = "now"|date('Y-m-d') %}
+                                        {% for log in activity_logs %}
+                                            {% if log.action == 'login' and log.createdAt|date('Y-m-d') == today %}
+                                                {% set loginCount = loginCount + 1 %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {{ loginCount }}
+                                    </h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-sign-in-alt fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">ACTIVE USERS</h6>
+                                    <h3 class="mb-0">
+                                        {% set users = [] %}
+                                        {% for log in activity_logs %}
+                                            {% if log.username and log.username not in users %}
+                                                {% set users = users|merge([log.username]) %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {{ users|length }}
+                                    </h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">THIS WEEK</h6>
+                                    <h3 class="mb-0">
+                                        {% set weekCount = 0 %}
+                                        {% set weekStart = "now"|date_modify('-7 days')|date('Y-m-d') %}
+                                        {% for log in activity_logs %}
+                                            {% if log.createdAt|date('Y-m-d') >= weekStart %}
+                                                {% set weekCount = weekCount + 1 %}
+                                            {% endif %}
+                                        {% endfor %}
+                                        {{ weekCount }}
+                                    </h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-calendar-week fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Logs Table with DataTables -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i> Activity Logs ({{ activity_logs|length }})
+                    </h5>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-download me-1"></i> Export
+                        </button>
+                        <ul class="dropdown-menu export-dropdown">
+                            <li><a class="dropdown-item export-csv" href="#">CSV</a></li>
+                            <li><a class="dropdown-item export-excel" href="#">Excel</a></li>
+                            <li><a class="dropdown-item export-pdf" href="#">PDF</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover data-table" id="activityLogsTable">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Target</th>
+                                    <th>IP Address</th>
+                                    <th>Details</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in activity_logs %}
+                                <tr>
+                                    <td>
+                                        <small class="text-muted">{{ log.timeAgo }}</small>
+                                        <div class="d-block text-muted">
+                                            <small>{{ log.createdAt|date('Y-m-d H:i:s') }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0">
+                                                {% if log.action == 'login' %}
+                                                    <i class="fas fa-sign-in-alt text-success"></i>
+                                                {% elseif log.action == 'logout' %}
+                                                    <i class="fas fa-sign-out-alt text-secondary"></i>
+                                                {% elseif 'create' in log.action %}
+                                                    <i class="fas fa-plus-circle text-primary"></i>
+                                                {% elseif 'update' in log.action %}
+                                                    <i class="fas fa-edit text-warning"></i>
+                                                {% elseif 'delete' in log.action %}
+                                                    <i class="fas fa-trash-alt text-danger"></i>
+                                                {% else %}
+                                                    <i class="fas fa-info-circle text-info"></i>
+                                                {% endif %}
+                                            </div>
+                                            <div class="flex-grow-1 ms-2">
+                                                {% if log.userId %}
+                                                    <strong>{{ log.username|default('Unknown') }}</strong>
+                                                    <small class="d-block text-muted">ID: {{ log.userId }}</small>
+                                                {% else %}
+                                                    <span class="text-muted">System</span>
+                                                {% endif %}
+                                                {% if log.role %}
+                                                    <span class="badge badge-role">{{ log.role }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if log.action == 'login' %}bg-success
+                                            {% elseif log.action == 'logout' %}bg-secondary
+                                            {% elseif 'create' in log.action %}bg-primary
+                                            {% elseif 'update' in log.action %}bg-warning
+                                            {% elseif 'delete' in log.action %}bg-danger
+                                            {% else %}bg-info{% endif %}">
+                                            {{ log.formattedAction }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if log.target %}
+                                            <span class="badge bg-info">{{ log.target }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <code class="text-muted">{{ log.ip|default('N/A') }}</code>
+                                    </td>
+                                    <td>
+                                        {% if log.details %}
+                                            <div class="log-details-truncate" data-bs-toggle="tooltip" title="{{ log.details }}">
+                                                {{ log.details|u.truncate(50, '...') }}
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ path('admin_activity_log_show', {'id': log.id}) }}" class="btn btn-outline-info" data-bs-toggle="tooltip" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                                        <h5>No Activity Logs Found</h5>
+                                        <p class="text-muted">No activity logs match your criteria.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if total_pages > 1 %}
+                    <nav aria-label="Activity logs pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item {{ current_page == 1 ? 'disabled' : '' }}">
+                                <a class="page-link" href="{{ path('admin_activity_log_index', {'page': current_page - 1}) }}">
+                                    <i class="fas fa-chevron-left"></i>
+                                </a>
+                            </li>
+                            
+                            {% for page in 1..total_pages %}
+                                {% if page == current_page %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page }}</span>
+                                    </li>
+                                {% elseif page >= current_page - 2 and page <= current_page + 2 %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ path('admin_activity_log_index', {'page': page}) }}">{{ page }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            <li class="page-item {{ current_page == total_pages ? 'disabled' : '' }}">
+                                <a class="page-link" href="{{ path('admin_activity_log_index', {'page': current_page + 1}) }}">
+                                    <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

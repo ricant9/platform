@@ -1,0 +1,366 @@
+/* Auth Pages Specific Styles */
+
+.auth-page {
+    background: linear-gradient(135deg, #fff9f0 0%, #fff 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.auth-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 2rem 1rem;
+}
+
+.auth-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    padding: 2.5rem;
+    border: 1px solid rgba(255, 107, 139, 0.1);
+}
+
+/* Auth Header */
+.auth-header {
+    margin-bottom: 2rem;
+}
+
+.auth-logo {
+    color: #ff6b8b;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.auth-logo i {
+    font-size: 3rem;
+    margin-bottom: 0.5rem;
+}
+
+.auth-logo h1 {
+    color: #333;
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.2rem;
+}
+
+.auth-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.auth-subtitle {
+    color: #666;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 0;
+}
+
+/* Auth Form */
+.auth-form {
+    margin-top: 2rem;
+}
+
+.form-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.form-subtitle {
+    color: #666;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Form Groups */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #444;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.input-group {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.input-group:focus-within {
+    border-color: #ff6b8b;
+    box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.1);
+}
+
+.input-group-text {
+    background: #f8f9fa;
+    border: none;
+    color: #666;
+    padding: 0.75rem 1rem;
+    width: 45px;
+    justify-content: center;
+}
+
+.form-control {
+    border: none;
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.form-control:focus {
+    box-shadow: none;
+}
+
+.form-control::placeholder {
+    color: #999;
+}
+
+.toggle-password {
+    border: none;
+    background: #f8f9fa;
+    color: #666;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.toggle-password:hover {
+    background: #e9ecef;
+    color: #333;
+}
+
+/* Form Check */
+.form-check-input {
+    width: 1.1em;
+    height: 1.1em;
+    margin-top: 0.2em;
+    border: 2px solid #ddd;
+    transition: all 0.3s ease;
+}
+
+.form-check-input:checked {
+    background-color: #ff6b8b;
+    border-color: #ff6b8b;
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.1);
+}
+
+.form-check-label {
+    font-size: 0.9rem;
+    color: #555;
+}
+
+/* Links */
+.forgot-link,
+.auth-link,
+.terms-link {
+    color: #ff6b8b;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.forgot-link:hover,
+.auth-link:hover,
+.terms-link:hover {
+    color: #ff3b6b;
+    text-decoration: underline;
+}
+
+/* Submit Button */
+.auth-form .btn-primary {
+    background: linear-gradient(45deg, #ff6b8b, #6a5af9);
+    border: none;
+    border-radius: 50px;
+    padding: 1rem;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.auth-form .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(255, 107, 139, 0.3);
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: #888;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.divider span {
+    padding: 0 1rem;
+}
+
+/* Social Login Buttons */
+.social-login-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.social-login-buttons .btn {
+    flex: 1;
+    border-radius: 10px;
+    padding: 0.75rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: 1px solid #e0e0e0;
+    background: white;
+    color: #333;
+    transition: all 0.3s ease;
+}
+
+.btn-google:hover {
+    background: #f8f9fa;
+    border-color: #ddd;
+    transform: translateY(-2px);
+}
+
+.btn-facebook {
+    background: #1877f2;
+    color: white !important;
+    border: none !important;
+}
+
+.btn-facebook:hover {
+    background: #166fe5;
+    transform: translateY(-2px);
+}
+
+/* Auth Footer */
+.auth-footer {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.auth-footer p {
+    margin-bottom: 0;
+}
+
+/* Auth Copyright */
+.auth-copyright {
+    color: #888;
+    font-size: 0.8rem;
+    margin-top: 2rem;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 10px;
+    border: none;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+}
+
+.alert-danger {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.alert-info {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 2rem 1.5rem;
+    }
+    
+    .auth-logo i {
+        font-size: 2.5rem;
+    }
+    
+    .auth-logo h1 {
+        font-size: 1.8rem;
+    }
+    
+    .auth-title {
+        font-size: 1.5rem;
+    }
+    
+    .form-title {
+        font-size: 1.3rem;
+    }
+    
+    .social-login-buttons {
+        flex-direction: column;
+    }
+}
+
+/* Animation for auth pages */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.auth-card {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Validation styles */
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+
+.form-control.is-valid {
+    border-color: #198754;
+}
+
+.invalid-feedback {
+    font-size: 0.8rem;
+    color: #dc3545;
+    margin-top: 0.25rem;
+}
+
+/* Login specific */
+.login-page .auth-card {
+    max-width: 400px;
+}
+
+/* Register specific */
+.register-page .auth-card {
+    max-width: 450px;
+}

@@ -1,0 +1,276 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}System Information{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ asset('css/admin-settings.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-server me-2"></i> System Information
+                </h1>
+            </div>
+
+            <div class="row">
+                <!-- PHP Info -->
+                <div class="col-md-6 mb-4">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-code me-2"></i> PHP Configuration
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm system-info-table">
+                                <tr>
+                                    <th>PHP Version:</th>
+                                    <td>{{ system_info.php_version }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Memory Limit:</th>
+                                    <td>{{ system_info.memory_limit }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Max Execution Time:</th>
+                                    <td>{{ system_info.max_execution_time }}s</td>
+                                </tr>
+                                <tr>
+                                    <th>Upload Max Filesize:</th>
+                                    <td>{{ system_info.upload_max_filesize }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Post Max Size:</th>
+                                    <td>{{ system_info.post_max_size|default('Not set') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Timezone:</th>
+                                    <td>{{ system_info.timezone }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Server Info -->
+                <div class="col-md-6 mb-4">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-desktop me-2"></i> Server Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm system-info-table">
+                                <tr>
+                                    <th>Server Software:</th>
+                                    <td>{{ system_info.server_software }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Server OS:</th>
+                                    <td>{{ system_info.server_os }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Server IP:</th>
+                                    <td>{{ system_info.server_ip }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Document Root:</th>
+                                    <td>{{ system_info.document_root }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Info -->
+                <div class="col-md-6 mb-4">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-cube me-2"></i> Application Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm system-info-table">
+                                <tr>
+                                    <th>Application Name:</th>
+                                    <td>G's Ice Cream Management</td>
+                                </tr>
+                                <tr>
+                                    <th>Symfony Version:</th>
+                                    <td>{{ system_info.symfony_version }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Environment:</th>
+                                    <td>
+                                        <span class="badge bg-{{ system_info.environment == 'prod' ? 'success' : 'warning' }}">
+                                            {{ system_info.environment|upper }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Debug Mode:</th>
+                                    <td>
+                                        {% if system_info.debug_mode %}
+                                            <span class="badge bg-warning">Enabled</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Disabled</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Info -->
+                <div class="col-md-6 mb-4">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-database me-2"></i> Database Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm system-info-table">
+                                <tr>
+                                    <th>Database Driver:</th>
+                                    <td>{{ system_info.database_driver }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Database Name:</th>
+                                    <td>{{ system_info.database_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Database Version:</th>
+                                    <td>{{ system_info.database_version }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Connection Status:</th>
+                                    <td>
+                                        {% if system_info.database_connected %}
+                                            <span class="badge bg-success">Connected</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Disconnected</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Database Tables:</th>
+                                    <td>{{ system_info.database_table_count|default('N/A') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Last Backup:</th>
+                                    <td>{{ "now"|date("Y-m-d H:i") }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rest of your template remains the same -->
+                <!-- System Health -->
+                <div class="col-12 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-heartbeat me-2"></i> System Health
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="health-status-card border border-primary">
+                                        <i class="fas fa-microchip fa-2x text-primary"></i>
+                                        <div class="value">65%</div>
+                                        <div class="label">CPU Usage</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="health-status-card border border-success">
+                                        <i class="fas fa-memory fa-2x text-success"></i>
+                                        <div class="value">1.8GB / 4GB</div>
+                                        <div class="label">Memory Usage</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="health-status-card border border-info">
+                                        <i class="fas fa-hdd fa-2x text-info"></i>
+                                        <div class="value">45%</div>
+                                        <div class="label">Disk Usage</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="health-status-card border border-warning">
+                                        <i class="fas fa-network-wired fa-2x text-warning"></i>
+                                        <div class="value">85 ms</div>
+                                        <div class="label">Response Time</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bolt me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="quick-action-btn" data-action="system-check">
+                                        <i class="fas fa-sync-alt"></i>
+                                        <div class="small">System Check</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="quick-action-btn" data-action="clear-cache">
+                                        <i class="fas fa-broom"></i>
+                                        <div class="small">Clear Cache</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="quick-action-btn" data-action="check-permissions">
+                                        <i class="fas fa-folder"></i>
+                                        <div class="small">Check Permissions</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6 mb-3">
+                                    <div class="quick-action-btn" data-action="backup-database">
+                                        <i class="fas fa-download"></i>
+                                        <div class="small">Backup Database</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script src="{{ asset('js/admin-settings.js') }}"></script>
+{% endblock %}

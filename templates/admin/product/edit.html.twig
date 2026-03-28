@@ -1,0 +1,324 @@
+{# templates/admin/product/edit.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit {{ product.name }} - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-edit me-2"></i> Edit Product
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_product_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <a href="{{ path('admin_product_show', {'id': product.id}) }}" class="btn btn-outline-info">
+                        <i class="fas fa-eye me-1"></i> View
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-edit me-2"></i> Edit Product Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.name, {
+                                        'attr': {
+                                            'class': 'form-control'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.category, {
+                                        'attr': {
+                                            'class': 'form-select'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.price, {
+                                        'attr': {
+                                            'class': 'form-control'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Current Stock</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control bg-light" value="{{ product.currentStock }}" readonly>
+                                            <a href="{{ path('admin_stock_edit', {'id': product.stock.id}) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-box"></i> Update
+                                            </a>
+                                        </div>
+                                        <small class="text-muted">Click update to modify stock levels</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_row(form.description, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'rows': 4
+                                    }
+                                }) }}
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch">
+                                        {{ form_widget(form.isLimited, {
+                                            'attr': {
+                                                'class': 'form-check-input',
+                                                'role': 'switch'
+                                            }
+                                        }) }}
+                                        {{ form_label(form.isLimited, null, {
+                                            'label_attr': {
+                                                'class': 'form-check-label'
+                                            }
+                                        }) }}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch">
+                                        {{ form_widget(form.isActive, {
+                                            'attr': {
+                                                'class': 'form-check-input',
+                                                'role': 'switch'
+                                            }
+                                        }) }}
+                                        {{ form_label(form.isActive, null, {
+                                            'label_attr': {
+                                                'class': 'form-check-label'
+                                            }
+                                        }) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('admin_product_show', {'id': product.id}) }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <div class="btn-group">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i> Save Changes
+                                    </button>
+                                    <a href="{{ path('admin_product_show', {'id': product.id}) }}" class="btn btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i> Preview
+                                    </a>
+                                </div>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+
+                    <!-- Product Status Card -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-2"></i> Product Status
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <div class="display-6 fw-bold">{{ product.currentStock }}</div>
+                                    <div class="text-muted">Current Stock</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="display-6 fw-bold text-primary">${{ product.price|number_format(2) }}</div>
+                                    <div class="text-muted">Price</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="display-6 fw-bold text-{{ product.isActive ? 'success' : 'danger' }}">
+                                        {{ product.isActive ? 'Active' : 'Inactive' }}
+                                    </div>
+                                    <div class="text-muted">Status</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar: Product Info & Actions -->
+                <div class="col-lg-4">
+                    <!-- Product Info Card -->
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-ice-cream me-2"></i> {{ product.name }}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-ice-cream fa-4x text-primary"></i>
+                            </div>
+                            
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Product ID</span>
+                                    <span class="badge bg-secondary">#{{ product.id }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Created</span>
+                                    <small>{{ product.createdAt|date('Y-m-d') }}</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Last Updated</span>
+                                    <small>
+                                        {% if product.updatedAt %}
+                                        {{ product.updatedAt|date('Y-m-d') }}
+                                        {% else %}
+                                        <span class="text-muted">Never</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Availability</span>
+                                    <span class="badge bg-{{ product.availabilityColor }}">
+                                        {{ product.availability|replace('_', ' ')|title }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Card -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i> Danger Zone
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <!-- Toggle Active Status -->
+                                <form method="post" action="{{ path('admin_product_toggle_active', {'id': product.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle-active' ~ product.id) }}">
+                                    <button type="submit" class="btn btn-{{ product.isActive ? 'warning' : 'success' }} w-100">
+                                        <i class="fas fa-{{ product.isActive ? 'ban' : 'check' }} me-2"></i>
+                                        {{ product.isActive ? 'Deactivate' : 'Activate' }} Product
+                                    </button>
+                                </form>
+
+                                <!-- Delete Button -->
+                                <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="fas fa-trash me-2"></i> Delete Product
+                                </button>
+                            </div>
+                            
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                <small>Deleting a product will also remove all associated stock information.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong>{{ product.name }}</strong>?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>This action cannot be undone!</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>Product will be permanently removed</li>
+                        <li>All stock information will be deleted</li>
+                        <li>Any orders containing this product will be affected</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ path('admin_product_delete', {'id': product.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                    <button type="submit" class="btn btn-danger">Yes, Delete Product</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Price formatting
+    const priceInput = document.querySelector('#product_price');
+    if (priceInput) {
+        priceInput.addEventListener('blur', function() {
+            let value = parseFloat(this.value);
+            if (!isNaN(value)) {
+                this.value = value.toFixed(2);
+            }
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

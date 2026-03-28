@@ -1,0 +1,439 @@
+{# templates/admin/order/show.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Order {{ order.orderNumber }} - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-receipt me-2"></i> Order Details
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_order_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <div class="btn-group">
+                        <a href="{{ path('admin_order_edit', {'id': order.id}) }}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i> Edit
+                        </a>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="fas fa-trash me-1"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <!-- Left Column: Order Details -->
+                <div class="col-md-8">
+                    <!-- Order Summary Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-info-circle me-2"></i> Order Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Order Number:</th>
+                                            <td><strong>{{ order.orderNumber }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Customer:</th>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-user-circle text-primary me-2"></i>
+                                                    {{ order.user.fullName }}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Email:</th>
+                                            <td>{{ order.user.email }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Phone:</th>
+                                            <td>{{ order.user.phone|default('Not provided') }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Order Date:</th>
+                                            <td>{{ order.orderDate|date('F j, Y g:i A') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Delivery Type:</th>
+                                            <td>
+                                                <span class="badge bg-info">{{ order.deliveryType|title }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Status:</th>
+                                            <td>
+                                                <span class="badge bg-{{ order.statusColor }}">{{ order.status|title }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Total Amount:</th>
+                                            <td class="fs-5 fw-bold text-primary">${{ order.totalPrice|number_format(2) }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            {% if order.notes %}
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">
+                                    <i class="fas fa-sticky-note me-2"></i> Customer Notes
+                                </h6>
+                                <div class="alert alert-light border">
+                                    <p class="mb-0">{{ order.notes }}</p>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Order Items Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-list me-2"></i> Order Items ({{ order.itemCount }})
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="orderItemsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Product</th>
+                                            <th>Unit Price</th>
+                                            <th>Quantity</th>
+                                            <th>Total</th>
+                                            <th>Stock Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.items %}
+                                        <tr>
+                                            <td>{{ loop.index }}</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-ice-cream text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>{{ item.product.name }}</strong>
+                                                        {% if item.product.category %}
+                                                        <small class="d-block text-muted">{{ item.product.category|title }}</small>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>${{ item.unitPrice|number_format(2) }}</td>
+                                            <td>
+                                                <span class="badge bg-secondary">{{ item.quantity }}</span>
+                                            </td>
+                                            <td class="fw-bold">${{ item.totalPrice|number_format(2) }}</td>
+                                            <td>
+                                                {% if item.product.currentStock >= item.quantity %}
+                                                <span class="badge bg-success">In Stock</span>
+                                                {% elseif item.product.currentStock > 0 %}
+                                                <span class="badge bg-warning">Low Stock</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Out of Stock</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-3">
+                                                <i class="fas fa-exclamation-circle text-muted me-2"></i>
+                                                No items found in this order
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="4" class="text-end fw-bold">Subtotal:</td>
+                                            <td class="fw-bold">${{ order.totalPrice|number_format(2) }}</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4" class="text-end fw-bold">Total:</td>
+                                            <td class="fs-5 fw-bold text-primary">${{ order.totalPrice|number_format(2) }}</td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Actions & Status -->
+                <div class="col-md-4">
+                    <!-- Status Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-{{ order.statusColor }} text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-flag me-2"></i> Order Status
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <div class="display-4 fw-bold text-{{ order.statusColor }}">
+                                    {{ order.status|title }}
+                                </div>
+                                <p class="text-muted mb-0">Current Status</p>
+                            </div>
+                            
+                            <!-- Status Timeline -->
+                            <div class="timeline">
+                                <div class="timeline-item {{ order.status == 'pending' or order.status == 'processing' or order.status == 'completed' or order.status == 'cancelled' ? 'active' : '' }}">
+                                    <div class="timeline-marker bg-success"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-0">Order Placed</h6>
+                                        <small class="text-muted">{{ order.orderDate|date('M d, Y') }}</small>
+                                    </div>
+                                </div>
+                                <div class="timeline-item {{ order.status == 'processing' or order.status == 'completed' or order.status == 'cancelled' ? 'active' : '' }}">
+                                    <div class="timeline-marker {{ order.status == 'processing' or order.status == 'completed' or order.status == 'cancelled' ? 'bg-warning' : 'bg-light' }}"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-0">Processing</h6>
+                                        <small class="text-muted">Preparing order</small>
+                                    </div>
+                                </div>
+                                <div class="timeline-item {{ order.status == 'completed' or order.status == 'cancelled' ? 'active' : '' }}">
+                                    <div class="timeline-marker {{ order.status == 'completed' ? 'bg-info' : order.status == 'cancelled' ? 'bg-danger' : 'bg-light' }}"></div>
+                                    <div class="timeline-content">
+                                        <h6 class="mb-0">{{ order.status == 'cancelled' ? 'Cancelled' : 'Completed' }}</h6>
+                                        <small class="text-muted">Order {{ order.status == 'cancelled' ? 'cancelled' : 'delivered' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bolt me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <!-- Status Update Buttons -->
+                                {% if order.status != 'pending' %}
+                                <form method="post" action="{{ path('admin_order_update_status', {'id': order.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update-status' ~ order.id) }}">
+                                    <input type="hidden" name="status" value="pending">
+                                    <button type="submit" class="btn btn-warning w-100">
+                                        <i class="fas fa-clock me-2"></i> Mark as Pending
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if order.status != 'processing' %}
+                                <form method="post" action="{{ path('admin_order_update_status', {'id': order.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update-status' ~ order.id) }}">
+                                    <input type="hidden" name="status" value="processing">
+                                    <button type="submit" class="btn btn-info w-100">
+                                        <i class="fas fa-spinner me-2"></i> Start Processing
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if order.status != 'completed' %}
+                                <form method="post" action="{{ path('admin_order_update_status', {'id': order.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update-status' ~ order.id) }}">
+                                    <input type="hidden" name="status" value="completed">
+                                    <button type="submit" class="btn btn-success w-100">
+                                        <i class="fas fa-check me-2"></i> Mark as Completed
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                {% if order.status != 'cancelled' %}
+                                <form method="post" action="{{ path('admin_order_update_status', {'id': order.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update-status' ~ order.id) }}">
+                                    <input type="hidden" name="status" value="cancelled">
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        <i class="fas fa-times me-2"></i> Cancel Order
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                                <a href="{{ path('admin_order_edit', {'id': order.id}) }}" class="btn btn-outline-warning w-100">
+                                    <i class="fas fa-edit me-2"></i> Edit Order
+                                </a>
+
+                                <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="fas fa-trash me-2"></i> Delete Order
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Info Card -->
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user me-2"></i> Customer Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-user-circle fa-3x text-primary"></i>
+                            </div>
+                            
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Name</span>
+                                    <strong>{{ order.user.fullName }}</strong>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Email</span>
+                                    <small>{{ order.user.email }}</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Phone</span>
+                                    <small>{{ order.user.phone|default('Not provided') }}</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Member Since</span>
+                                    <small>{{ order.user.createdAt|date('Y-m-d') }}</small>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <a href="{{ path('admin_user_show', {'id': order.user.id}) }}" class="btn btn-outline-primary w-100">
+                                    <i class="fas fa-external-link-alt me-1"></i> View Full Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm Order Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete order <strong>{{ order.orderNumber }}</strong>?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All order data will be permanently removed.
+                </div>
+                <table class="table table-sm">
+                    <tr>
+                        <th>Order Number:</th>
+                        <td>{{ order.orderNumber }}</td>
+                    </tr>
+                    <tr>
+                        <th>Customer:</th>
+                        <td>{{ order.user.fullName }}</td>
+                    </tr>
+                    <tr>
+                        <th>Total Amount:</th>
+                        <td class="fw-bold">${{ order.totalPrice|number_format(2) }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ path('admin_order_delete', {'id': order.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ order.id) }}">
+                    <button type="submit" class="btn btn-danger">Delete Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+.timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+}
+.timeline-item.active .timeline-marker {
+    border-color: var(--bs-success);
+}
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid #dee2e6;
+    background: white;
+}
+.timeline-content {
+    padding-left: 10px;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize DataTable for order items
+    $('#orderItemsTable').DataTable({
+        pageLength: 10,
+        searching: false,
+        lengthChange: false,
+        order: [[0, 'asc']],
+        responsive: true,
+        language: {
+            info: "Showing _START_ to _END_ of _TOTAL_ items"
+        }
+    });
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

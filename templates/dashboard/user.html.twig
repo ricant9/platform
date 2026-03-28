@@ -1,0 +1,286 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Dashboard - G's Ice Cream{% endblock %}
+
+{% block body_class %}user-dashboard{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="avatar mb-3">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">{{ user.fullName }}</h5>
+                    <p class="text-muted">{{ user.email }}</p>
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('user_settings_profile') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-edit me-1"></i> Edit Profile
+                        </a>
+                        <a href="{{ path('user_order_new') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i> New Order
+                        </a>
+                    </div>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ path('user_dashboard') }}" class="list-group-item list-group-item-action active">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                    <a href="{{ path('user_order_index') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-shopping-cart me-2"></i> My Orders
+                    </a>
+                    <a href="{{ path('user_product_index') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-ice-cream me-2"></i> Browse Menu
+                    </a>
+                    <a href="{{ path('user_settings_profile') }}" class="list-group-item list-group-item-action">
+                        <i class="fas fa-cog me-2"></i> Settings
+                    </a>
+                </div>
+            </div>
+
+            <!-- Rewards Card -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-gift text-warning me-1"></i> Your Rewards
+                    </h6>
+                    <div class="progress mb-2">
+                        <div class="progress-bar bg-warning" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <p class="small text-muted mb-0">75 points until your next free scoop!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Welcome back, {{ user.fullName }}!</h1>
+                <span class="badge bg-primary">
+                    Member since {{ user.createdAt|date('M Y') }}
+                </span>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-muted">TOTAL ORDERS</h6>
+                                    <h3 class="mb-0">{{ recentOrders|length }}</h3>
+                                </div>
+                                <div class="stat-icon text-primary">
+                                    <i class="fas fa-shopping-bag fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-muted">PENDING ORDERS</h6>
+                                    <h3 class="mb-0">{{ pendingOrders|length }}</h3>
+                                </div>
+                                <div class="stat-icon text-warning">
+                                    <i class="fas fa-clock fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card stat-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-muted">LOYALTY POINTS</h6>
+                                    <h3 class="mb-0">425</h3>
+                                </div>
+                                <div class="stat-icon text-success">
+                                    <i class="fas fa-star fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Recent Orders</h5>
+                    <a href="{{ path('user_order_index') }}" class="btn btn-sm btn-outline-primary">View All Orders</a>
+                </div>
+                <div class="card-body">
+                    {% if recentOrders|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Date</th>
+                                    <th>Items</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recentOrders %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ order.orderNumber }}</strong>
+                                    </td>
+                                    <td>{{ order.orderDate|date('M d, Y') }}</td>
+                                    <td>{{ order.itemCount }} items</td>
+                                    <td>${{ order.totalPrice|number_format(2) }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ order.statusColor }}">{{ order.status|title }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ path('user_order_show', {'id': order.id}) }}" class="btn btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            {% if order.isPending %}
+                                            <form method="post" action="{{ path('user_order_cancel', {'id': order.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ order.id) }}">
+                                                <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to cancel this order?')">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                            {% if order.isCompleted %}
+                                            <a href="{{ path('user_order_repeat', {'id': order.id}) }}" class="btn btn-outline-success">
+                                                <i class="fas fa-redo"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                        <h5>No Orders Yet</h5>
+                        <p class="text-muted mb-4">You haven't placed any orders yet.</p>
+                        <a href="{{ path('user_order_new') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i> Place Your First Order
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Pending Orders -->
+            {% if pendingOrders|length > 0 %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i> Pending Orders ({{ pendingOrders|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for order in pendingOrders %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">
+                                            <strong>{{ order.orderNumber }}</strong>
+                                        </h6>
+                                        <span class="badge bg-warning">Pending</span>
+                                    </div>
+                                    <p class="card-text">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i> {{ order.orderDate|date('M d, Y') }}<br>
+                                            <i class="fas fa-shopping-cart me-1"></i> {{ order.itemCount }} items<br>
+                                            <i class="fas fa-dollar-sign me-1"></i> ${{ order.totalPrice|number_format(2) }}<br>
+                                            <i class="fas fa-truck me-1"></i> {{ order.deliveryType|title }}
+                                        </small>
+                                    </p>
+                                    <div class="d-grid gap-2">
+                                        <a href="{{ path('user_order_show', {'id': order.id}) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i> View Details
+                                        </a>
+                                        <form method="post" action="{{ path('user_order_cancel', {'id': order.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ order.id) }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100" onclick="return confirm('Are you sure you want to cancel this order?')">
+                                                <i class="fas fa-times me-1"></i> Cancel Order
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Recommended Products -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recommended For You</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="card-img-top" alt="Chocolate Brownie">
+                                <div class="card-body">
+                                    <h6 class="card-title">Chocolate Brownie</h6>
+                                    <p class="card-text text-muted small">Rich chocolate with brownie chunks</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h5 mb-0 text-primary">$5.49</span>
+                                        <a href="{{ path('user_product_index') }}" class="btn btn-sm btn-outline-primary">Order Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <img src="https://images.unsplash.com/photo-1628992682633-bf2d40cb595f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="card-img-top" alt="Mango">
+                                <div class="card-body">
+                                    <h6 class="card-title">Tropical Mango</h6>
+                                    <p class="card-text text-muted small">Fresh mango flavor</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h5 mb-0 text-primary">$4.99</span>
+                                        <a href="{{ path('user_product_index') }}" class="btn btn-sm btn-outline-primary">Order Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <img src="https://images.unsplash.com/photo-1570197788417-0e82375c9371?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" class="card-img-top" alt="Strawberry">
+                                <div class="card-body">
+                                    <h6 class="card-title">Fresh Strawberry</h6>
+                                    <p class="card-text text-muted small">Made with real strawberries</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="h5 mb-0 text-primary">$4.99</span>
+                                        <a href="{{ path('user_product_index') }}" class="btn btn-sm btn-outline-primary">Order Now</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

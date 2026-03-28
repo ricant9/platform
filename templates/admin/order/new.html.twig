@@ -1,0 +1,459 @@
+{# templates/admin/order/new.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Create New Order - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-plus-circle me-2"></i> Create New Order
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_order_index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-shopping-cart me-2"></i> Order Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    {{ form_row(form.user, {
+                                        'attr': {
+                                            'class': 'form-select select2'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.deliveryType, {
+                                        'attr': {
+                                            'class': 'form-select'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <!-- Order Items Section -->
+                            <div class="mb-4">
+                                <h5 class="border-bottom pb-2 mb-3">
+                                    <i class="fas fa-ice-cream me-2"></i> Order Items
+                                </h5>
+                                
+                                <div id="order-items-container" 
+                                     data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}"
+                                     data-index="{{ form.items|length }}">
+                                     
+                                    {% for item in form.items %}
+                                    <div class="order-item-row card mb-3">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    {{ form_row(item.product, {
+                                                        'attr': {
+                                                            'class': 'form-select product-select'
+                                                        }
+                                                    }) }}
+                                                </div>
+                                                <div class="col-md-4">
+                                                    {{ form_row(item.quantity, {
+                                                        'attr': {
+                                                            'class': 'form-control quantity-input',
+                                                            'min': 1,
+                                                            'max': 100
+                                                        }
+                                                    }) }}
+                                                </div>
+                                                <div class="col-md-2 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-danger remove-item-btn w-100">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <!-- Stock info will be displayed here -->
+                                            <div class="mt-2 stock-info text-muted small"></div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Click "Add Item" below to add products to this order.
+                                    </div>
+                                    {% endfor %}
+                                </div>
+
+                                <button type="button" id="add-item-btn" class="btn btn-outline-primary">
+                                    <i class="fas fa-plus me-1"></i> Add Item
+                                </button>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    {{ form_row(form.status, {
+                                        'attr': {
+                                            'class': 'form-select'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                {{ form_row(form.notes, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'rows': 3,
+                                        'placeholder': 'Any special instructions or notes...'
+                                    }
+                                }) }}
+                            </div>
+
+                            <!-- Order Summary -->
+                            <div class="card mb-4 bg-light">
+                                <div class="card-header">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-calculator me-2"></i> Order Summary
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <table class="table table-sm table-borderless">
+                                                <tr>
+                                                    <th>Subtotal:</th>
+                                                    <td class="text-end" id="subtotal">$0.00</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Total Items:</th>
+                                                    <td class="text-end" id="total-items">0</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <table class="table table-sm table-borderless">
+                                                <tr>
+                                                    <th class="fs-5">Total:</th>
+                                                    <td class="text-end fs-5 fw-bold text-primary" id="total">$0.00</td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('admin_order_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i> Create Order
+                                </button>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Help -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-question-circle me-2"></i> Order Creation Guide
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb me-2"></i> Quick Tips</h6>
+                                <ul class="mb-0 small">
+                                    <li>Select a customer first</li>
+                                    <li>Add at least one product</li>
+                                    <li>Check stock availability</li>
+                                    <li>Set appropriate status</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i> Important Notes</h6>
+                                <ul class="mb-0 small">
+                                    <li>Orders with out-of-stock items will be flagged</li>
+                                    <li>Customers will be notified of their orders</li>
+                                    <li>Order numbers are generated automatically</li>
+                                    <li>You can edit orders after creation</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle me-2"></i> What Happens Next</h6>
+                                <p class="mb-0 small">After creation, the order will appear in the orders list. You can track its progress, update status, and manage delivery.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Available Products Card -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-boxes me-2"></i> Available Products
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm" id="availableProducts">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Stock</th>
+                                            <th>Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for product in availableProducts %}
+                                        <tr>
+                                            <td>
+                                                <small>{{ product.name }}</small>
+                                            </td>
+                                            <td>
+                                                {% if product.currentStock > 10 %}
+                                                <span class="badge bg-success">{{ product.currentStock }}</span>
+                                                {% elseif product.currentStock > 0 %}
+                                                <span class="badge bg-warning">{{ product.currentStock }}</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">0</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>${{ product.price|number_format(2) }}</small>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('order-items-container');
+    const addButton = document.getElementById('add-item-btn');
+    const prototype = container.dataset.prototype;
+    let index = parseInt(container.dataset.index);
+
+    // Add item button
+    addButton.addEventListener('click', function() {
+        const newForm = prototype.replace(/__name__/g, index);
+        const newFormElement = document.createElement('div');
+        newFormElement.className = 'order-item-row card mb-3';
+        newFormElement.innerHTML = `
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        ${newForm}
+                    </div>
+                    <div class="col-md-4">
+                        <input type="number" name="order[items][${index}][quantity]" 
+                               class="form-control quantity-input" min="1" max="100" value="1" required>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-danger remove-item-btn w-100">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-2 stock-info text-muted small"></div>
+            </div>
+        `;
+        
+        container.appendChild(newFormElement);
+        
+        // Initialize Select2 for new product select
+        $(newFormElement).find('.product-select').select2({
+            theme: 'bootstrap-5',
+            width: '100%'
+        });
+        
+        // Add event listener for product change
+        $(newFormElement).find('.product-select').on('change', updateStockInfo);
+        
+        index++;
+        updateOrderSummary();
+    });
+
+    // Remove item button
+    container.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-item-btn')) {
+            const row = e.target.closest('.order-item-row');
+            if (container.querySelectorAll('.order-item-row').length > 1) {
+                row.remove();
+                updateOrderSummary();
+            } else {
+                alert('At least one item is required in the order.');
+            }
+        }
+    });
+
+    // Update stock info when product changes
+    function updateStockInfo() {
+        const select = this;
+        const productId = select.value;
+        const row = select.closest('.order-item-row');
+        const stockInfo = row.querySelector('.stock-info');
+        
+        if (!productId) {
+            stockInfo.innerHTML = '';
+            return;
+        }
+        
+        // In a real application, you would fetch this via AJAX
+        // For now, we'll simulate with available data
+        const products = {{ availableProducts|json_encode|raw }};
+        const product = products.find(p => p.id == productId);
+        
+        if (product) {
+            let badgeClass = 'danger';
+            let status = 'Out of Stock';
+            
+            if (product.currentStock > 10) {
+                badgeClass = 'success';
+                status = 'In Stock';
+            } else if (product.currentStock > 0) {
+                badgeClass = 'warning';
+                status = 'Low Stock';
+            }
+            
+            stockInfo.innerHTML = `
+                <span class="badge bg-${badgeClass}">${status}</span>
+                <span class="ms-2">Available: ${product.currentStock}</span>
+                <span class="ms-2">Price: $${parseFloat(product.price).toFixed(2)}</span>
+            `;
+        }
+        
+        updateOrderSummary();
+    }
+
+    // Update order summary
+    function updateOrderSummary() {
+        let subtotal = 0;
+        let totalItems = 0;
+        
+        container.querySelectorAll('.order-item-row').forEach(row => {
+            const productSelect = row.querySelector('.product-select');
+            const quantityInput = row.querySelector('.quantity-input');
+            
+            if (productSelect && productSelect.value && quantityInput && quantityInput.value) {
+                const productId = productSelect.value;
+                const quantity = parseInt(quantityInput.value) || 1;
+                
+                // Get product price from data attribute or simulate
+                const products = {{ availableProducts|json_encode|raw }};
+                const product = products.find(p => p.id == productId);
+                
+                if (product) {
+                    const price = parseFloat(product.price) || 0;
+                    subtotal += price * quantity;
+                    totalItems += quantity;
+                }
+            }
+        });
+        
+        document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('total').textContent = '$' + subtotal.toFixed(2);
+        document.getElementById('total-items').textContent = totalItems;
+    }
+
+    // Initialize existing product selects
+    container.querySelectorAll('.product-select').forEach(select => {
+        $(select).select2({
+            theme: 'bootstrap-5',
+            width: '100%'
+        });
+        select.addEventListener('change', updateStockInfo);
+    });
+
+    // Initialize quantity inputs
+    container.querySelectorAll('.quantity-input').forEach(input => {
+        input.addEventListener('input', updateOrderSummary);
+        input.addEventListener('change', updateOrderSummary);
+    });
+
+    // Initialize Select2 for customer select
+    $('.select2').select2({
+        theme: 'bootstrap-5',
+        width: '100%'
+    });
+
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            const itemRows = container.querySelectorAll('.order-item-row');
+            if (itemRows.length === 0) {
+                event.preventDefault();
+                event.stopPropagation();
+                alert('Please add at least one item to the order.');
+                return;
+            }
+            
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+
+    // Initialize DataTable for available products
+    $('#availableProducts').DataTable({
+        pageLength: 5,
+        searching: true,
+        lengthChange: false,
+        responsive: true,
+        language: {
+            search: "Search products:"
+        }
+    });
+});
+</script>
+{% endblock %}

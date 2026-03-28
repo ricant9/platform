@@ -1,0 +1,254 @@
+{# templates/manager/product/new.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Add New Product - Manager Panel{% endblock %}
+
+{% block body_class %}manager-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/manager_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-plus-circle me-2"></i> Add New Product
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('manager_product_index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-ice-cream me-2"></i> Product Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.name, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Chocolate Brownie Ice Cream'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.category, {
+                                        'attr': {
+                                            'class': 'form-select'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.price, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': '4.99'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Initial Stock (Optional)</label>
+                                    <input type="number" name="initial_stock" class="form-control" min="0" value="0" placeholder="Initial stock quantity">
+                                    <small class="text-muted">Stock will be created automatically with 0 if left empty</small>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_row(form.description, {
+                                    'attr': {
+                                        'class': 'form-control',
+                                        'rows': 4,
+                                        'placeholder': 'Delicious chocolate ice cream with brownie chunks...'
+                                    }
+                                }) }}
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch">
+                                        {{ form_widget(form.isLimited, {
+                                            'attr': {
+                                                'class': 'form-check-input',
+                                                'role': 'switch'
+                                            }
+                                        }) }}
+                                        {{ form_label(form.isLimited, null, {
+                                            'label_attr': {
+                                                'class': 'form-check-label'
+                                            }
+                                        }) }}
+                                        <small class="form-text text-muted d-block">Limited edition flavors are highlighted to customers</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch">
+                                        {{ form_widget(form.isActive, {
+                                            'attr': {
+                                                'class': 'form-check-input',
+                                                'role': 'switch',
+                                                'checked': 'checked'
+                                            }
+                                        }) }}
+                                        {{ form_label(form.isActive, null, {
+                                            'label_attr': {
+                                                'class': 'form-check-label'
+                                            }
+                                        }) }}
+                                        <small class="form-text text-muted d-block">Inactive products are hidden from customers</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('manager_product_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i> Create Product
+                                </button>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Help -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-question-circle me-2"></i> Help & Tips
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb me-2"></i> Tips for Great Products</h6>
+                                <ul class="mb-0">
+                                    <li>Use descriptive, appealing names</li>
+                                    <li>Add detailed descriptions of flavors</li>
+                                    <li>Choose the right category for organization</li>
+                                    <li>Set competitive but profitable prices</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i> Important Notes</h6>
+                                <ul class="mb-0">
+                                    <li>Products are automatically given 0 initial stock</li>
+                                    <li>Inactive products won't appear to customers</li>
+                                    <li>Limited edition products get special badges</li>
+                                    <li>You can update stock separately after creation</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle me-2"></i> What Happens Next</h6>
+                                <p class="mb-0">After creation, you'll be redirected to the product list where you can manage stock, edit details, or deactivate the product.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category Reference -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-tags me-2"></i> Category Reference
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <strong>Classic Flavors</strong>
+                                    <small class="d-block text-muted">Traditional, always-available flavors</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>Special Flavors</strong>
+                                    <small class="d-block text-muted">Unique or signature creations</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>Limited Edition</strong>
+                                    <small class="d-block text-muted">Seasonal or special occasion flavors</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>Seasonal</strong>
+                                    <small class="d-block text-muted">Available only during specific seasons</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>Sugar Free</strong>
+                                    <small class="d-block text-muted">For health-conscious customers</small>
+                                </div>
+                                <div class="list-group-item">
+                                    <strong>Vegan</strong>
+                                    <small class="d-block text-muted">Plant-based, dairy-free options</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Price formatting
+    const priceInput = document.querySelector('#product_price');
+    if (priceInput) {
+        priceInput.addEventListener('blur', function() {
+            let value = parseFloat(this.value);
+            if (!isNaN(value)) {
+                this.value = value.toFixed(2);
+            }
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

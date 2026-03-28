@@ -1,0 +1,252 @@
+{# templates/manager/staff/new.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Add New Staff - Manager Panel{% endblock %}
+
+{% block body_class %}manager-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/manager_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-user-plus me-2"></i> Add New Staff
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('manager_staff_index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user me-2"></i> Staff Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.fullName, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'John Doe'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.email, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'staff@example.com'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.plainPassword, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': '••••••••'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.phone, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': '09123456789'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    {{ form_row(form.role, {
+                                        'attr': {
+                                            'class': 'form-select'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch mt-4 pt-3">
+                                        <input class="form-check-input" type="checkbox" name="is_active" id="is_active" checked>
+                                        <label class="form-check-label" for="is_active">
+                                            Active Account
+                                        </label>
+                                        <small class="form-text text-muted d-block">Inactive staff cannot log in</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('manager_staff_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-1"></i> Create Staff
+                                </button>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Help -->
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-question-circle me-2"></i> Role Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-user-tie me-2"></i> Manager</h6>
+                                <p class="mb-2"><strong>Management access</strong></p>
+                                <ul class="mb-0 small">
+                                    <li>Manage products & orders</li>
+                                    <li>Manage stock levels</li>
+                                    <li>Create staff accounts</li>
+                                    <li>View analytics</li>
+                                    <li>Cannot delete manager accounts</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-user-cog me-2"></i> Staff</h6>
+                                <p class="mb-2"><strong>Limited access</strong></p>
+                                <ul class="mb-0 small">
+                                    <li>View products & orders</li>
+                                    <li>Process orders</li>
+                                    <li>Update order status</li>
+                                    <li>View stock levels</li>
+                                    <li>Cannot create/delete records</li>
+                                </ul>
+                            </div>
+
+                            <div class="alert alert-success">
+                                <h6><i class="fas fa-check-circle me-2"></i> What Happens Next</h6>
+                                <p class="mb-0 small">After creation, the staff member will receive their login credentials and can start using the system immediately.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Password Requirements -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-key me-2"></i> Password Requirements
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-light border">
+                                <ul class="mb-0 small">
+                                    <li>Minimum 6 characters</li>
+                                    <li>No special requirements</li>
+                                    <li>Staff can change after first login</li>
+                                    <li>Passwords are securely hashed</li>
+                                </ul>
+                            </div>
+                            <div class="alert alert-warning small mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Note:</strong> Staff will receive their credentials via email (if email service is configured).
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Tips -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-lightbulb me-2"></i> Quick Tips
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-0 small">
+                                <li>Use professional email addresses</li>
+                                <li>Set temporary passwords for first login</li>
+                                <li>Assign appropriate roles based on duties</li>
+                                <li>Consider creating training materials</li>
+                                <li>Monitor new staff activity initially</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Password strength indicator
+    const passwordInput = document.querySelector('#staff_plainPassword');
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            const strength = document.getElementById('password-strength');
+            if (!strength) return;
+            
+            const password = this.value;
+            let strengthText = 'Weak';
+            let strengthClass = 'danger';
+            
+            if (password.length >= 8) {
+                strengthText = 'Good';
+                strengthClass = 'warning';
+            }
+            if (password.length >= 12) {
+                strengthText = 'Strong';
+                strengthClass = 'success';
+            }
+            
+            strength.innerHTML = `<span class="text-${strengthClass}">${strengthText}</span>`;
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

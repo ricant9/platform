@@ -1,0 +1,307 @@
+{# templates/staff/stock/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Stock Management - Staff Panel{% endblock %}
+
+{% block body_class %}staff-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/staff_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-boxes me-2"></i> Stock Management
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('staff_stock_low') }}" class="btn btn-warning me-2">
+                        <i class="fas fa-exclamation-triangle me-1"></i> View Low Stock
+                    </a>
+                    <a href="{{ path('staff_stock_out') }}" class="btn btn-danger">
+                        <i class="fas fa-times-circle me-1"></i> View Out of Stock
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">TOTAL PRODUCTS</h6>
+                                    <h3 class="mb-0">{{ stocks|length }}</h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-box fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">IN STOCK</h6>
+                                    <h3 class="mb-0">{{ stocks|filter(s => s.quantity > 10)|length }}</h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">LOW STOCK</h6>
+                                    <h3 class="mb-0">{{ stocks|filter(s => s.quantity > 0 and s.quantity <= s.minimumStockLevel)|length }}</h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card stat-card bg-danger text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="card-title text-white-50">OUT OF STOCK</h6>
+                                    <h3 class="mb-0">{{ stocks|filter(s => s.quantity == 0)|length }}</h3>
+                                </div>
+                                <div class="stat-icon">
+                                    <i class="fas fa-times-circle fa-2x"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-filter me-2"></i> Filter Stock
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="status" class="form-label">Stock Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">All Status</option>
+                                <option value="in_stock" {{ app.request.query.get('status') == 'in_stock' ? 'selected' : '' }}>In Stock</option>
+                                <option value="low_stock" {{ app.request.query.get('status') == 'low_stock' ? 'selected' : '' }}>Low Stock</option>
+                                <option value="out_of_stock" {{ app.request.query.get('status') == 'out_of_stock' ? 'selected' : '' }}>Out of Stock</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">All Categories</option>
+                                <option value="classic" {{ app.request.query.get('category') == 'classic' ? 'selected' : '' }}>Classic Flavors</option>
+                                <option value="special" {{ app.request.query.get('category') == 'special' ? 'selected' : '' }}>Special Flavors</option>
+                                <option value="limited" {{ app.request.query.get('category') == 'limited' ? 'selected' : '' }}>Limited Edition</option>
+                                <option value="seasonal" {{ app.request.query.get('category') == 'seasonal' ? 'selected' : '' }}>Seasonal</option>
+                                <option value="sugar_free" {{ app.request.query.get('category') == 'sugar_free' ? 'selected' : '' }}>Sugar Free</option>
+                                <option value="vegan" {{ app.request.query.get('category') == 'vegan' ? 'selected' : '' }}>Vegan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="product" class="form-label">Product Name</label>
+                            <input type="text" class="form-control" id="product" name="product" 
+                                   placeholder="Search product..." value="{{ app.request.query.get('product') }}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i> Apply Filters
+                            </button>
+                            <a href="{{ path('staff_stock_index') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i> Clear Filters
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Stock Table -->
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i> Stock Inventory ({{ stocks|length }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover data-table" id="stockTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Current Stock</th>
+                                    <th>Minimum Level</th>
+                                    <th>Status</th>
+                                    <th>Last Updated</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stock in stocks %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0">
+                                                <i class="fas fa-ice-cream fa-lg text-primary"></i>
+                                            </div>
+                                            <div class="flex-grow-1 ms-3">
+                                                <strong>{{ stock.product.name }}</strong>
+                                                <small class="d-block text-muted">${{ stock.product.price|number_format(2) }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ stock.product.category|title }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="fw-bold me-2">{{ stock.quantity }}</span>
+                                            {% if stock.quantity == 0 %}
+                                            <span class="badge bg-danger">Out</span>
+                                            {% elseif stock.quantity <= stock.minimumStockLevel %}
+                                            <span class="badge bg-warning">Low</span>
+                                            {% else %}
+                                            <span class="badge bg-success">Good</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">{{ stock.minimumStockLevel }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ stock.stockStatusColor }}">
+                                           {{ stock.stockStatus|replace({'_': ' '})|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">{{ stock.lastUpdated|date('Y-m-d H:i') }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{{ path('staff_product_show', {'id': stock.product.id}) }}" class="btn btn-outline-info" data-bs-toggle="tooltip" title="View Product">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="#" class="btn btn-outline-secondary disabled" data-bs-toggle="tooltip" title="Contact manager to update stock">
+                                                <i class="fas fa-info-circle"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="fas fa-boxes fa-3x text-muted mb-3"></i>
+                                        <h5>No Stock Items Found</h5>
+                                        <p class="text-muted">No stock items match your criteria.</p>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Stock Alert Section -->
+            {% if low_stocks|length > 0 %}
+            <div class="card mt-4 border-warning">
+                <div class="card-header bg-warning text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i> Low Stock Alert
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm" id="lowStockTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Stock</th>
+                                    <th>Minimum Level</th>
+                                    <th>Difference</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stock in low_stocks %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-ice-cream text-primary me-2"></i>
+                                            <strong>{{ stock.product.name }}</strong>
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold text-danger">{{ stock.quantity }}</td>
+                                    <td>{{ stock.minimumStockLevel }}</td>
+                                    <td>
+                                        {% set diff = stock.minimumStockLevel - stock.quantity %}
+                                        <span class="badge bg-danger">{{ diff }} units needed</span>
+                                    </td>
+                                    <td>
+                                        {% if stock.quantity == 0 %}
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                        {% else %}
+                                        <span class="badge bg-warning">Low Stock</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Please inform a manager about low stock items for restocking.
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,421 @@
+{# templates/manager/stock/show.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Stock Details - {{ stock.product.name }} - Manager Panel{% endblock %}
+
+{% block body_class %}manager-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/manager_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-box me-2"></i> Stock Details
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('manager_stock_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <div class="btn-group">
+                        <a href="{{ path('manager_stock_edit', {'id': stock.id}) }}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i> Update Stock
+                        </a>
+                        <a href="{{ path('manager_product_show', {'id': stock.product.id}) }}" class="btn btn-info">
+                            <i class="fas fa-eye me-1"></i> View Product
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <!-- Left Column: Stock Details -->
+                <div class="col-md-8">
+                    <!-- Stock Summary Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-info-circle me-2"></i> Stock Summary
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Product:</th>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-ice-cream text-primary me-2"></i>
+                                                    <div>
+                                                        <strong>{{ stock.product.name }}</strong>
+                                                        {% if stock.product.category %}
+                                                        <small class="d-block text-muted">{{ stock.product.category|title }}</small>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Current Stock:</th>
+                                            <td>
+                                                <div class="display-4 fw-bold text-{{ stock.stockStatusColor }}">
+                                                    {{ stock.quantity }}
+                                                </div>
+                                                <small class="text-muted">units available</small>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Minimum Level:</th>
+                                            <td>
+                                                <span class="badge bg-info fs-6">{{ stock.minimumStockLevel }}</span>
+                                                <small class="text-muted d-block">Alert threshold</small>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Stock Status:</th>
+                                            <td>
+                                                <span class="badge bg-{{ stock.stockStatusColor }} fs-6">
+                                                    {{ stock.stockStatus|replace('_', ' ')|title }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Last Updated:</th>
+                                            <td>{{ stock.lastUpdated|date('F j, Y g:i A') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Created:</th>
+                                            <td>{{ stock.createdAt|date('F j, Y') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Stock ID:</th>
+                                            <td><code>#{{ stock.id }}</code></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Stock Status Bar -->
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">
+                                    <i class="fas fa-chart-bar me-2"></i> Stock Level Visualization
+                                </h6>
+                                <div class="progress" style="height: 30px;">
+                                    {% set percentage = (stock.quantity / (stock.minimumStockLevel * 3)) * 100 %}
+                                    {% set percentage = percentage > 100 ? 100 : percentage %}
+                                    <div class="progress-bar bg-{{ stock.stockStatusColor }}" 
+                                         role="progressbar" 
+                                         style="width: {{ percentage }}%"
+                                         aria-valuenow="{{ stock.quantity }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="{{ stock.minimumStockLevel * 3 }}">
+                                        {{ stock.quantity }} units ({{ percentage|round(1) }}%)
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-2">
+                                    <small class="text-muted">0 (Out of Stock)</small>
+                                    <small class="text-muted">Minimum: {{ stock.minimumStockLevel }}</small>
+                                    <small class="text-muted">{{ stock.minimumStockLevel * 3 }}+ (Optimal)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Analysis Card -->
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-line me-2"></i> Stock Analysis
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <div class="display-6 fw-bold {% if stock.quantity >= stock.minimumStockLevel * 2 %}text-success{% elseif stock.quantity > stock.minimumStockLevel %}text-warning{% else %}text-danger{% endif %}">
+                                        {{ stock.quantity }}
+                                    </div>
+                                    <div class="text-muted">Current Level</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="display-6 fw-bold text-primary">{{ stock.minimumStockLevel }}</div>
+                                    <div class="text-muted">Minimum Required</div>
+                                </div>
+                                <div class="col-md-4">
+                                    {% set diff = stock.quantity - stock.minimumStockLevel %}
+                                    <div class="display-6 fw-bold {% if diff >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ diff }}
+                                    </div>
+                                    <div class="text-muted">Above/Below Minimum</div>
+                                </div>
+                            </div>
+
+                            <!-- Recommendations -->
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">Recommendations</h6>
+                                {% if stock.quantity == 0 %}
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                    <strong>Critical: Out of Stock!</strong>
+                                    <p class="mb-0 mt-2">This product is completely out of stock. Immediate restocking is required. Recommended: Order at least {{ stock.minimumStockLevel * 2 }} units.</p>
+                                </div>
+                                {% elseif stock.quantity <= stock.minimumStockLevel %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>Warning: Low Stock!</strong>
+                                    <p class="mb-0 mt-2">Stock is below minimum level. Consider restocking {{ stock.minimumStockLevel - stock.quantity }} more units to reach safe level.</p>
+                                </div>
+                                {% elseif stock.quantity <= stock.minimumStockLevel * 1.5 %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Notice: Stock Monitoring</strong>
+                                    <p class="mb-0 mt-2">Stock is at moderate level. Consider restocking when it drops below {{ stock.minimumStockLevel }} units.</p>
+                                </div>
+                                {% else %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <strong>Good: Stock Level Optimal</strong>
+                                    <p class="mb-0 mt-2">Stock is at healthy levels. Continue monitoring and restock when it approaches {{ stock.minimumStockLevel }} units.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Revenue Potential -->
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">Revenue Potential</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="card bg-light">
+                                            <div class="card-body text-center">
+                                                <div class="display-6 fw-bold text-primary">
+                                                    ${{ (stock.quantity * stock.product.price)|number_format(2) }}
+                                                </div>
+                                                <div class="text-muted">Current Value</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card bg-light">
+                                            <div class="card-body text-center">
+                                                <div class="display-6 fw-bold text-success">
+                                                    ${{ (stock.minimumStockLevel * stock.product.price)|number_format(2) }}
+                                                </div>
+                                                <div class="text-muted">Minimum Value</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card bg-light">
+                                            <div class="card-body text-center">
+                                                <div class="display-6 fw-bold text-warning">
+                                                    ${{ ((stock.minimumStockLevel * 3) * stock.product.price)|number_format(2) }}
+                                                </div>
+                                                <div class="text-muted">Optimal Value</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Actions & Product Info -->
+                <div class="col-md-4">
+                    <!-- Quick Actions Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bolt me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ path('manager_stock_edit', {'id': stock.id}) }}" class="btn btn-warning">
+                                    <i class="fas fa-edit me-2"></i> Update Stock
+                                </a>
+                                
+                                <!-- Quick Stock Adjustments -->
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Quick Adjust</h6>
+                                        <div class="btn-group w-100" role="group">
+                                            <form method="post" action="{{ path('manager_stock_update_quantity', {'id': stock.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('update-quantity' ~ stock.id) }}">
+                                                <input type="hidden" name="action" value="add">
+                                                <input type="hidden" name="amount" value="10">
+                                                <button type="submit" class="btn btn-success">
+                                                    <i class="fas fa-plus me-1"></i> Add 10
+                                                </button>
+                                            </form>
+                                            <form method="post" action="{{ path('manager_stock_update_quantity', {'id': stock.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('update-quantity' ~ stock.id) }}">
+                                                <input type="hidden" name="action" value="remove">
+                                                <input type="hidden" name="amount" value="1">
+                                                <button type="submit" class="btn btn-warning">
+                                                    <i class="fas fa-minus me-1"></i> Remove 1
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="{{ path('manager_product_show', {'id': stock.product.id}) }}" class="btn btn-info">
+                                    <i class="fas fa-ice-cream me-2"></i> View Product
+                                </a>
+
+                                <a href="{{ path('manager_product_edit', {'id': stock.product.id}) }}" class="btn btn-outline-warning">
+                                    <i class="fas fa-cog me-2"></i> Edit Product
+                                </a>
+
+                                <a href="{{ path('manager_stock_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i> Back to Stock List
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Information Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-ice-cream me-2"></i> Product Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-ice-cream fa-3x text-primary"></i>
+                            </div>
+                            
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <strong>{{ stock.product.name }}</strong>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Category</span>
+                                    <span class="badge bg-secondary">{{ stock.product.category|title }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Price</span>
+                                    <span class="fw-bold">${{ stock.product.price|number_format(2) }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Product Status</span>
+                                    {% if stock.product.isActive %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Limited Edition</span>
+                                    {% if stock.product.isLimited %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                    <i class="fas fa-times text-muted"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <a href="{{ path('manager_product_edit', {'id': stock.product.id}) }}" class="btn btn-outline-warning w-100">
+                                    <i class="fas fa-edit me-1"></i> Edit Product Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Statistics Card -->
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-pie me-2"></i> Stock Statistics
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Days Since Last Update</span>
+                                    {% set daysDiff = date().diff(stock.lastUpdated).days %}
+                                    <span class="badge bg-{% if daysDiff > 30 %}danger{% elseif daysDiff > 7 %}warning{% else %}success{% endif %}">
+                                        {{ daysDiff }} days
+                                    </span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Stock Age</span>
+                                    {% set stockAge = date().diff(stock.createdAt).days %}
+                                    <span class="badge bg-info">{{ stockAge }} days</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Restock Urgency</span>
+                                    {% if stock.quantity == 0 %}
+                                    <span class="badge bg-danger">Immediate</span>
+                                    {% elseif stock.quantity <= stock.minimumStockLevel %}
+                                    <span class="badge bg-warning">Soon</span>
+                                    {% elseif stock.quantity <= stock.minimumStockLevel * 1.5 %}
+                                    <span class="badge bg-info">Monitor</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Low</span>
+                                    {% endif %}
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Stock Turnover</span>
+                                    <span class="badge bg-secondary">N/A</span>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-light border mt-3 mb-0">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <small>Stock statistics help optimize inventory management and reduce waste.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+
+    // Quick update confirmation
+    $('form').on('submit', function(e) {
+        const action = this.querySelector('input[name="action"]')?.value;
+        const amount = this.querySelector('input[name="amount"]')?.value;
+        
+        if (action === 'remove') {
+            if (!confirm(`Are you sure you want to remove ${amount} unit(s) from stock?`)) {
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

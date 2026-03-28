@@ -1,0 +1,447 @@
+{# templates/admin/stock/edit.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Update Stock - {{ stock.product.name }} - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-edit me-2"></i> Update Stock
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_stock_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <a href="{{ path('admin_product_show', {'id': stock.product.id}) }}" class="btn btn-outline-info">
+                        <i class="fas fa-eye me-1"></i> View Product
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-box me-2"></i> Stock Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <!-- Product Information -->
+                            <div class="card bg-light mb-4">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h5 class="mb-1">{{ stock.product.name }}</h5>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="badge bg-secondary me-2">{{ stock.product.category|title }}</span>
+                                                <span class="badge bg-primary">${{ stock.product.price|number_format(2) }}</span>
+                                            </div>
+                                            {% if stock.product.description %}
+                                            <p class="text-muted small mb-0">{{ stock.product.description|truncate(100) }}</p>
+                                            {% endif %}
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="display-4 fw-bold text-{{ stock.stockStatusColor }}">
+                                                {{ stock.quantity }}
+                                            </div>
+                                            <small class="text-muted">Current Stock</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    {{ form_row(form.quantity, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'min': 0
+                                        }
+                                    }) }}
+                                    <div class="form-text">
+                                        Current: <span class="fw-bold">{{ stock.quantity }}</span> units
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.minimumStockLevel, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'min': 1
+                                        }
+                                    }) }}
+                                    <div class="form-text">
+                                        Alerts when stock falls below this level
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Adjustments -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-bolt me-2"></i> Quick Adjustments
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <form method="post" action="{{ path('admin_stock_update_quantity', {'id': stock.id}) }}" class="mb-0">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('update-quantity' ~ stock.id) }}">
+                                                <input type="hidden" name="action" value="add">
+                                                <label class="form-label">Add Stock</label>
+                                                <div class="input-group">
+                                                    <input type="number" name="amount" class="form-control" min="1" max="1000" value="10" required>
+                                                    <button type="submit" class="btn btn-success">
+                                                        <i class="fas fa-plus"></i> Add
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <form method="post" action="{{ path('admin_stock_update_quantity', {'id': stock.id}) }}" class="mb-0">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('update-quantity' ~ stock.id) }}">
+                                                <input type="hidden" name="action" value="remove">
+                                                <label class="form-label">Remove Stock</label>
+                                                <div class="input-group">
+                                                    <input type="number" name="amount" class="form-control" 
+                                                           min="1" max="{{ stock.quantity }}" value="1" required>
+                                                    <button type="submit" class="btn btn-warning">
+                                                        <i class="fas fa-minus"></i> Remove
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <form method="post" action="{{ path('admin_stock_update_quantity', {'id': stock.id}) }}" class="mb-0">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('update-quantity' ~ stock.id) }}">
+                                                <input type="hidden" name="action" value="set">
+                                                <label class="form-label">Set Exact Amount</label>
+                                                <div class="input-group">
+                                                    <input type="number" name="amount" class="form-control" min="0" value="{{ stock.quantity }}" required>
+                                                    <button type="submit" class="btn btn-info">
+                                                        <i class="fas fa-equals"></i> Set
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stock Status -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="card-title mb-0">
+                                        <i class="fas fa-chart-bar me-2"></i> Stock Status
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row text-center">
+                                        <div class="col-md-3">
+                                            <div class="display-6 fw-bold">{{ stock.quantity }}</div>
+                                            <div class="text-muted">Current</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="display-6 fw-bold text-primary">{{ stock.minimumStockLevel }}</div>
+                                            <div class="text-muted">Minimum</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="display-6 fw-bold text-{{ stock.stockStatusColor }}">
+                                                {{ stock.stockStatus|replace('_', ' ')|title }}
+                                            </div>
+                                            <div class="text-muted">Status</div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="display-6 fw-bold text-secondary">
+                                                {{ stock.lastUpdated|date('m/d') }}
+                                            </div>
+                                            <div class="text-muted">Last Updated</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status Indicator -->
+                                    <div class="mt-4">
+                                        <div class="progress" style="height: 30px;">
+                                            {% set percentage = (stock.quantity / (stock.minimumStockLevel * 3)) * 100 %}
+                                            {% set percentage = percentage > 100 ? 100 : percentage %}
+                                            <div class="progress-bar bg-{{ stock.stockStatusColor }}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ percentage }}%"
+                                                 aria-valuenow="{{ stock.quantity }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="{{ stock.minimumStockLevel * 3 }}">
+                                                {{ stock.quantity }} units
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-2">
+                                            <small class="text-muted">0</small>
+                                            <small class="text-muted">Minimum: {{ stock.minimumStockLevel }}</small>
+                                            <small class="text-muted">{{ stock.minimumStockLevel * 3 }}+</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('admin_stock_index') }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <div class="btn-group">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i> Save Changes
+                                    </button>
+                                    <a href="{{ path('admin_product_show', {'id': stock.product.id}) }}" class="btn btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i> View Product
+                                    </a>
+                                </div>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar: Product & Stock Info -->
+                <div class="col-lg-4">
+                    <!-- Product Info Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-ice-cream me-2"></i> Product Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="fas fa-ice-cream fa-4x text-primary"></i>
+                            </div>
+                            
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item">
+                                    <strong>{{ stock.product.name }}</strong>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Category</span>
+                                    <span class="badge bg-secondary">{{ stock.product.category|title }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Price</span>
+                                    <span class="fw-bold">${{ stock.product.price|number_format(2) }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Product Status</span>
+                                    {% if stock.product.isActive %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Limited Edition</span>
+                                    {% if stock.product.isLimited %}
+                                    <i class="fas fa-check text-success"></i>
+                                    {% else %}
+                                    <i class="fas fa-times text-muted"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <a href="{{ path('admin_product_edit', {'id': stock.product.id}) }}" class="btn btn-outline-warning w-100">
+                                    <i class="fas fa-edit me-1"></i> Edit Product
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock History Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-history me-2"></i> Stock History
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <small>Stock updates are logged in the Activity Logs section.</small>
+                            </div>
+                            
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Current Stock</span>
+                                    <span class="fw-bold">{{ stock.quantity }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Minimum Level</span>
+                                    <span class="badge bg-info">{{ stock.minimumStockLevel }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Last Updated</span>
+                                    <small>{{ stock.lastUpdated|date('Y-m-d H:i') }}</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Created</span>
+                                    <small>{{ stock.createdAt|date('Y-m-d') }}</small>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <a href="{{ path('admin_activity_log_index') }}?target={{ stock.product.name }}" class="btn btn-outline-info w-100">
+                                    <i class="fas fa-external-link-alt me-1"></i> View Activity Logs
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Recommendations -->
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-lightbulb me-2"></i> Recommendations
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {% if stock.quantity == 0 %}
+                            <div class="alert alert-danger">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                <strong>Out of Stock!</strong>
+                                <p class="mb-0 mt-2">This product needs immediate restocking. Consider ordering at least {{ stock.minimumStockLevel * 2 }} units.</p>
+                            </div>
+                            {% elseif stock.quantity <= stock.minimumStockLevel %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Low Stock Alert!</strong>
+                                <p class="mb-0 mt-2">Consider restocking soon. Recommended: {{ stock.minimumStockLevel - stock.quantity }} more units.</p>
+                            </div>
+                            {% else %}
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <strong>Stock Level Good</strong>
+                                <p class="mb-0 mt-2">Current stock is sufficient. Next restock when below {{ stock.minimumStockLevel }} units.</p>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="alert alert-light border mt-3">
+                                <h6><i class="fas fa-calculator me-2"></i> Quick Calculation</h6>
+                                <p class="small mb-2">If selling {{ stock.quantity }} units at ${{ stock.product.price|number_format(2) }} each:</p>
+                                <div class="fw-bold text-primary text-center">
+                                    ${{ (stock.quantity * stock.product.price)|number_format(2) }} potential revenue
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Update stock status display on quantity change
+    const quantityInput = document.querySelector('#stock_quantity');
+    const minLevelInput = document.querySelector('#stock_minimumStockLevel');
+    
+    function updateStockStatus() {
+        const quantity = parseInt(quantityInput.value) || 0;
+        const minLevel = parseInt(minLevelInput.value) || 10;
+        
+        let status = 'in_stock';
+        let statusColor = 'success';
+        let statusText = 'In Stock';
+        
+        if (quantity === 0) {
+            status = 'out_of_stock';
+            statusColor = 'danger';
+            statusText = 'Out of Stock';
+        } else if (quantity <= minLevel) {
+            status = 'low_stock';
+            statusColor = 'warning';
+            statusText = 'Low Stock';
+        }
+        
+        // Update progress bar
+        const percentage = (quantity / (minLevel * 3)) * 100;
+        const progressBar = document.querySelector('.progress-bar');
+        if (progressBar) {
+            progressBar.style.width = Math.min(percentage, 100) + '%';
+            progressBar.className = 'progress-bar bg-' + statusColor;
+            progressBar.textContent = quantity + ' units';
+        }
+        
+        // Update status display
+        const statusElement = document.querySelector('.display-6.fw-bold.text-' + statusColor);
+        if (statusElement) {
+            statusElement.textContent = statusText;
+            statusElement.className = 'display-6 fw-bold text-' + statusColor;
+        }
+    }
+    
+    if (quantityInput) quantityInput.addEventListener('input', updateStockStatus);
+    if (minLevelInput) minLevelInput.addEventListener('input', updateStockStatus);
+    
+    // Initialize
+    updateStockStatus();
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+
+    // Quick adjustment form validation
+    $('form').on('submit', function(e) {
+        const amountInput = this.querySelector('input[name="amount"]');
+        const action = this.querySelector('input[name="action"]')?.value;
+        
+        if (amountInput && action === 'remove') {
+            const amount = parseInt(amountInput.value);
+            const max = parseInt(amountInput.max);
+            
+            if (amount > max) {
+                e.preventDefault();
+                alert(`Cannot remove more than ${max} units (current stock).`);
+                amountInput.focus();
+                return false;
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

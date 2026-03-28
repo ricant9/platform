@@ -1,0 +1,273 @@
+/* Analytics Dashboard Styles */
+
+/* Card Styles */
+.analytics-card {
+    border-left: 0.25rem solid !important;
+    transition: all 0.3s;
+}
+
+.analytics-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15) !important;
+}
+
+.analytics-card.border-left-primary {
+    border-left-color: #4e73df !important;
+}
+
+.analytics-card.border-left-success {
+    border-left-color: #1cc88a !important;
+}
+
+.analytics-card.border-left-info {
+    border-left-color: #36b9cc !important;
+}
+
+.analytics-card.border-left-warning {
+    border-left-color: #f6c23e !important;
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+/* Metric Cards */
+.metric-card {
+    transition: all 0.3s;
+    background: linear-gradient(135deg, #f8f9fc 0%, #f1f3f9 100%);
+}
+
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+}
+
+.metric-icon {
+    opacity: 0.8;
+}
+
+.metric-value {
+    font-weight: 600;
+    color: #5a5c69;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+}
+
+/* Progress Bar Customization */
+.progress {
+    height: 1rem;
+    border-radius: 0.35rem;
+}
+
+.progress-bar {
+    border-radius: 0.35rem;
+}
+
+/* Table Styles */
+#recentActivityTable tbody tr {
+    transition: background-color 0.2s;
+}
+
+#recentActivityTable tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+}
+
+/* Revenue Stats */
+.revenue-today,
+.revenue-week,
+.revenue-month,
+.revenue-year {
+    font-size: 1.5rem;
+}
+
+/* Custom Date Range Modal */
+#customDateRangeModal .modal-dialog {
+    max-width: 400px;
+}
+
+/* Chart Controls */
+.card-header .dropdown {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+}
+
+/* Loading States */
+.spinner-border {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .chart-container {
+        height: 250px;
+    }
+    
+    .analytics-card .col-auto {
+        display: none;
+    }
+    
+    .metric-card {
+        margin-bottom: 1rem;
+    }
+    
+    .revenue-today,
+    .revenue-week,
+    .revenue-month,
+    .revenue-year {
+        font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .chart-container {
+        height: 200px;
+    }
+    
+    .card-header .dropdown {
+        position: relative;
+        right: 0;
+        top: 0;
+        margin-top: 0.5rem;
+    }
+    
+    .btn-toolbar .dropdown {
+        width: 100%;
+    }
+    
+    .btn-toolbar .dropdown-toggle {
+        width: 100%;
+    }
+}
+
+/* Animation for Data Loading */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* Tooltip Customization */
+.chartjs-tooltip {
+    background-color: rgba(0, 0, 0, 0.8);
+    border-radius: 4px;
+    color: white;
+    padding: 8px;
+    font-size: 12px;
+}
+
+/* Legend Customization */
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+/* Chart Grid Lines */
+.chartjs-render-monitor {
+    border-radius: 4px;
+}
+
+/* Date Range Selector */
+.date-range-selector {
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 10px;
+    margin-bottom: 20px;
+}
+
+/* Statistics Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+/* Chart Header */
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+/* No Data State */
+.no-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: #6c757d;
+}
+
+.no-data i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+/* Refresh Button */
+.refresh-btn {
+    transition: transform 0.3s;
+}
+
+.refresh-btn:hover {
+    transform: rotate(180deg);
+}
+
+/* Data Table Responsiveness */
+.data-table-responsive {
+    overflow-x: auto;
+}
+
+/* Custom Scrollbar for Tables */
+.table-responsive::-webkit-scrollbar {
+    height: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

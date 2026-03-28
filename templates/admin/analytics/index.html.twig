@@ -1,0 +1,473 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Analytics Dashboard - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="{{ asset('css/analytics.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-chart-bar me-2"></i> Analytics Dashboard
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-calendar me-1"></i> Date Range
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item date-range" href="#" data-range="today">Today</a></li>
+                            <li><a class="dropdown-item date-range" href="#" data-range="yesterday">Yesterday</a></li>
+                            <li><a class="dropdown-item date-range" href="#" data-range="week">This Week</a></li>
+                            <li><a class="dropdown-item date-range" href="#" data-range="month">This Month</a></li>
+                            <li><a class="dropdown-item date-range" href="#" data-range="year">This Year</a></li>
+                            <li><a class="dropdown-item date-range" href="#" data-range="custom">Custom Range</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Date Range Modal -->
+            <div class="modal fade" id="customDateRangeModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Custom Date Range</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="customDateForm">
+                                <div class="mb-3">
+                                    <label for="startDate" class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" id="startDate" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="endDate" class="form-label">End Date</label>
+                                    <input type="date" class="form-control" id="endDate" required>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" id="applyCustomDate">Apply</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Revenue Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card analytics-card border-left-primary h-100">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Today's Revenue
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800 revenue-today">
+                                        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                    </div>
+                                    <div class="mt-2 mb-0 text-muted text-sm">
+                                        <span class="text-success mr-2">
+                                            <i class="fas fa-arrow-up"></i> Loading...
+                                        </span>
+                                        <span>from yesterday</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-dollar-sign fa-2x text-primary"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card analytics-card border-left-success h-100">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        This Week
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800 revenue-week">
+                                        <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                                    </div>
+                                    <div class="mt-2 mb-0 text-muted text-sm">
+                                        <span class="text-success mr-2">
+                                            <i class="fas fa-arrow-up"></i> Loading...
+                                        </span>
+                                        <span>from last week</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-week fa-2x text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card analytics-card border-left-info h-100">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        This Month
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800 revenue-month">
+                                        <div class="spinner-border spinner-border-sm text-info" role="status"></div>
+                                    </div>
+                                    <div class="mt-2 mb-0 text-muted text-sm">
+                                        <span class="text-success mr-2">
+                                            <i class="fas fa-arrow-up"></i> Loading...
+                                        </span>
+                                        <span>from last month</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-alt fa-2x text-info"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card analytics-card border-left-warning h-100">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        This Year
+                                    </div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800 revenue-year">
+                                        <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+                                    </div>
+                                    <div class="mt-2 mb-0 text-muted text-sm">
+                                        <span class="text-success mr-2">
+                                            <i class="fas fa-arrow-up"></i> Loading...
+                                        </span>
+                                        <span>from last year</span>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-chart-line fa-2x text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row">
+                <!-- Sales Chart -->
+                <div class="col-xl-8 col-lg-7 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-chart-line me-2"></i> Sales Overview (Last 30 Days)
+                            </h6>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-filter me-1"></i> Filter
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item chart-period" href="#" data-period="7">Last 7 days</a></li>
+                                    <li><a class="dropdown-item chart-period" href="#" data-period="30">Last 30 days</a></li>
+                                    <li><a class="dropdown-item chart-period" href="#" data-period="90">Last 90 days</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="salesChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Products Chart -->
+                <div class="col-xl-4 col-lg-5 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-star me-2"></i> Top Products
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="topProductsChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Growth & Data Tables Row -->
+            <div class="row">
+                <!-- User Growth Chart -->
+                <div class="col-xl-6 col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-users me-2"></i> User Growth (Last 12 Months)
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="userGrowthChart" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="col-xl-6 col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-history me-2"></i> Recent Activity
+                            </h6>
+                            <a href="{{ path('admin_activity_log_index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover" id="recentActivityTable">
+                                    <thead>
+                                        <tr>
+                                            <th>User</th>
+                                            <th>Action</th>
+                                            <th>Time</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for log in recent_activity|default([]) %}
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="flex-shrink-0">
+                                                        {% if log.action == 'login' %}
+                                                            <i class="fas fa-sign-in-alt text-success"></i>
+                                                        {% elseif log.action == 'logout' %}
+                                                            <i class="fas fa-sign-out-alt text-secondary"></i>
+                                                        {% else %}
+                                                            <i class="fas fa-info-circle text-info"></i>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="flex-grow-1 ms-2">
+                                                        <strong>{{ log.username|default('System') }}</strong>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>{{ log.formattedAction|default(log.action) }}</td>
+                                            <td><small class="text-muted">{{ log.timeAgo|default('Just now') }}</small></td>
+                                        </tr>
+                                        {% else %}
+                                        <tr>
+                                            <td colspan="3" class="text-center py-3">
+                                                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                                <span class="ms-2">Loading activity...</span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Data Tables -->
+            <div class="row">
+                <!-- Order Statistics -->
+                <div class="col-xl-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-shopping-cart me-2"></i> Order Statistics
+                            </h6>
+                            <a href="{{ path('admin_order_index') }}" class="btn btn-sm btn-outline-primary">View Orders</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="border-right">
+                                        <div class="text-muted small">Total Orders</div>
+                                        <div class="h4 mb-0" id="totalOrders">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="border-right">
+                                        <div class="text-muted small">Completed</div>
+                                        <div class="h4 mb-0 text-success" id="completedOrders">
+                                            <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="border-right">
+                                        <div class="text-muted small">Pending</div>
+                                        <div class="h4 mb-0 text-warning" id="pendingOrders">
+                                            <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" role="progressbar" style="width: 70%" id="completedProgress"></div>
+                                    <div class="progress-bar bg-warning" role="progressbar" style="width: 20%" id="pendingProgress"></div>
+                                    <div class="progress-bar bg-danger" role="progressbar" style="width: 10%" id="cancelledProgress"></div>
+                                </div>
+                                <div class="mt-2 text-center">
+                                    <small class="text-muted">Order status distribution</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Statistics -->
+                <div class="col-xl-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-user-friends me-2"></i> User Statistics
+                            </h6>
+                            <a href="{{ path('admin_user_index') }}" class="btn btn-sm btn-outline-primary">View Users</a>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-3">
+                                    <div class="border-right">
+                                        <div class="text-muted small">Total Users</div>
+                                        <div class="h4 mb-0" id="totalUsers">
+                                            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="border-right">
+                                        <div class="text-muted small">Active</div>
+                                        <div class="h4 mb-0 text-success" id="activeUsers">
+                                            <div class="spinner-border spinner-border-sm text-success" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="border-right">
+                                        <div class="text-muted small">New This Month</div>
+                                        <div class="h4 mb-0 text-info" id="newUsersMonth">
+                                            <div class="spinner-border spinner-border-sm text-info" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="border-right">
+                                        <div class="text-muted small">Staff</div>
+                                        <div class="h4 mb-0 text-warning" id="staffUsers">
+                                            <div class="spinner-border spinner-border-sm text-warning" role="status"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <canvas id="userRoleChart" height="80"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="card-title mb-0">
+                                <i class="fas fa-tachometer-alt me-2"></i> Performance Metrics
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="metric-card text-center p-3 border rounded">
+                                        <div class="metric-icon text-primary mb-2">
+                                            <i class="fas fa-percentage fa-2x"></i>
+                                        </div>
+                                        <div class="metric-value h4 mb-1" id="conversionRate">
+                                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                                        </div>
+                                        <div class="metric-label text-muted">Conversion Rate</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="metric-card text-center p-3 border rounded">
+                                        <div class="metric-icon text-success mb-2">
+                                            <i class="fas fa-shopping-basket fa-2x"></i>
+                                        </div>
+                                        <div class="metric-value h4 mb-1" id="avgOrderValue">
+                                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                                        </div>
+                                        <div class="metric-label text-muted">Avg Order Value</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="metric-card text-center p-3 border rounded">
+                                        <div class="metric-icon text-info mb-2">
+                                            <i class="fas fa-user-clock fa-2x"></i>
+                                        </div>
+                                        <div class="metric-value h4 mb-1" id="customerRetention">
+                                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                                        </div>
+                                        <div class="metric-label text-muted">Customer Retention</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-sm-6 mb-3">
+                                    <div class="metric-card text-center p-3 border rounded">
+                                        <div class="metric-icon text-warning mb-2">
+                                            <i class="fas fa-chart-pie fa-2x"></i>
+                                        </div>
+                                        <div class="metric-value h4 mb-1" id="repeatCustomers">
+                                            <div class="spinner-border spinner-border-sm" role="status"></div>
+                                        </div>
+                                        <div class="metric-label text-muted">Repeat Customers</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ asset('js/analytics.js') }}"></script>
+{% endblock %}

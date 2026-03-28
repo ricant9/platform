@@ -1,0 +1,337 @@
+{# templates/admin/user/show.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user.fullName }} - User Details{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-user me-2"></i> User Profile
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_user_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <div class="btn-group">
+                        <a href="{{ path('admin_user_edit', {'id': user.id}) }}" class="btn btn-warning">
+                            <i class="fas fa-edit me-1"></i> Edit
+                        </a>
+                        {% if user.id != app.user.id %}
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="fas fa-trash me-1"></i> Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <!-- Left Column: User Details -->
+                <div class="col-md-8">
+                    <!-- Basic Information Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-id-card me-2"></i> Basic Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Full Name:</th>
+                                            <td><strong>{{ user.fullName }}</strong></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Email:</th>
+                                            <td>{{ user.email }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Phone:</th>
+                                            <td>{{ user.phone|default('Not provided') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Role:</th>
+                                            <td>
+                                                <span class="badge bg-secondary">{{ user.highestRole }}</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <th width="40%">Account Status:</th>
+                                            <td>
+                                                {% if user.isActive %}
+                                                <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                <span class="badge bg-danger">Inactive</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>User ID:</th>
+                                            <td><code>#{{ user.id }}</code></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Joined:</th>
+                                            <td>{{ user.createdAt|date('F j, Y') }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Last Updated:</th>
+                                            <td>
+                                                {% if user.updatedAt %}
+                                                {{ user.updatedAt|date('F j, Y') }}
+                                                {% else %}
+                                                <span class="text-muted">Never</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Address -->
+                            {% if user.address %}
+                            <div class="mt-4">
+                                <h6 class="border-bottom pb-2">
+                                    <i class="fas fa-map-marker-alt me-2"></i> Address
+                                </h6>
+                                <p class="mb-0">{{ user.address }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- User Statistics Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-2"></i> User Statistics
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-primary">{{ user.isActive ? '✅' : '❌' }}</div>
+                                    <div class="text-muted">Status</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-success">{{ user.highestRole }}</div>
+                                    <div class="text-muted">Role</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-warning">
+                                        {{ user.createdAt|date('Y') }}
+                                    </div>
+                                    <div class="text-muted">Year Joined</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-secondary">
+                                        {% if user.updatedAt %}
+                                        {{ user.updatedAt|date('m/d') }}
+                                        {% else %}
+                                        N/A
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-muted">Last Updated</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Card (if available) -->
+                    <div class="card">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-history me-2"></i> Recent Activity
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Activity tracking is enabled</strong>
+                                <p class="mb-0 mt-2">All user actions are logged in the Activity Log section.</p>
+                            </div>
+                            <a href="{{ path('admin_activity_log_index') }}?user={{ user.id }}" class="btn btn-outline-primary">
+                                <i class="fas fa-external-link-alt me-1"></i> View Activity Logs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Actions & Role Info -->
+                <div class="col-md-4">
+                    <!-- Profile Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user-circle me-2"></i> Profile
+                            </h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <div class="profile-avatar">
+                                    <i class="fas fa-user-circle fa-5x text-primary"></i>
+                                </div>
+                            </div>
+                            <h5>{{ user.fullName }}</h5>
+                            <p class="text-muted">{{ user.email }}</p>
+                            
+                            <div class="list-group list-group-flush mt-3">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Role</span>
+                                    <span class="badge bg-secondary">{{ user.highestRole }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Status</span>
+                                    {% if user.isActive %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Member Since</span>
+                                    <span>{{ user.createdAt|date('M Y') }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Card -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-bolt me-2"></i> Quick Actions
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a href="{{ path('admin_user_edit', {'id': user.id}) }}" class="btn btn-warning">
+                                    <i class="fas fa-edit me-2"></i> Edit User
+                                </a>
+                                
+                                <!-- Toggle Active Status -->
+                                <form method="post" action="{{ path('admin_user_toggle_active', {'id': user.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle-active' ~ user.id) }}">
+                                    <button type="submit" class="btn btn-{{ user.isActive ? 'danger' : 'success' }} w-100">
+                                        <i class="fas fa-{{ user.isActive ? 'ban' : 'check' }} me-2"></i>
+                                        {{ user.isActive ? 'Deactivate' : 'Activate' }} Account
+                                    </button>
+                                </form>
+
+                                <a href="mailto:{{ user.email }}" class="btn btn-info">
+                                    <i class="fas fa-envelope me-2"></i> Send Email
+                                </a>
+
+                                {% if user.id != app.user.id %}
+                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="fas fa-trash me-2"></i> Delete User
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-secondary disabled" title="Cannot delete your own account">
+                                    <i class="fas fa-trash me-2"></i> Delete User
+                                </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role Information Card -->
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user-tag me-2"></i> Role Information
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-{{ user.isAdmin() ? 'danger' : user.isManager() ? 'warning' : user.isStaff() ? 'info' : 'secondary' }}">
+                                <h6 class="alert-heading">{{ user.highestRole }}</h6>
+                                {% if user.isAdmin() %}
+                                <p class="mb-0">Full system access with all permissions including user management and system settings.</p>
+                                {% elseif user.isManager() %}
+                                <p class="mb-0">Can manage products, orders, stock, and staff but cannot modify administrator accounts.</p>
+                                {% elseif user.isStaff() %}
+                                <p class="mb-0">Can view products, process orders, and update order status. Limited access only.</p>
+                                {% else %}
+                                <p class="mb-0">Regular customer with access to personal orders and profile only.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+{% if user.id != app.user.id %}
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm User Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete user <strong>{{ user.fullName }}</strong>?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Warning:</strong> This action cannot be undone. All user data including orders will be permanently removed.
+                </div>
+                {% if user.isAdmin() %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Admin Account:</strong> You are about to delete an administrator account.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ path('admin_user_delete', {'id': user.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+                    <button type="submit" class="btn btn-danger">Delete User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}

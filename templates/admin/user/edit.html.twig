@@ -1,0 +1,407 @@
+{# templates/admin/user/edit.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit {{ user.fullName }} - Admin Panel{% endblock %}
+
+{% block body_class %}admin-panel{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            {% include 'components/admin_sidebar.html.twig' %}
+        </div>
+
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    <i class="fas fa-edit me-2"></i> Edit User
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <a href="{{ path('admin_user_index') }}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-arrow-left me-1"></i> Back to List
+                    </a>
+                    <a href="{{ path('admin_user_show', {'id': user.id}) }}" class="btn btn-outline-info">
+                        <i class="fas fa-eye me-1"></i> View Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Flash Messages -->
+            {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user-edit me-2"></i> Edit User Details
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.fullName, {
+                                        'attr': {
+                                            'class': 'form-control'
+                                        }
+                                    }) }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.email, {
+                                        'attr': {
+                                            'class': 'form-control'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    {{ form_row(form.plainPassword, {
+                                        'attr': {
+                                            'class': 'form-control',
+                                            'placeholder': 'Leave blank to keep current password'
+                                        }
+                                    }) }}
+                                    <small class="text-muted">Only fill if you want to change the password</small>
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form_row(form.phone, {
+                                        'attr': {
+                                            'class': 'form-control'
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                {{ form_row(form.address, {
+                                    'attr': {
+                                        'class': 'form-control'
+                                    }
+                                }) }}
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    {% if user.id != app.user.id %}
+                                    {{ form_row(form.roles, {
+                                        'attr': {
+                                            'class': 'form-select'
+                                        }
+                                    }) }}
+                                    {% else %}
+                                    <div class="form-group">
+                                        <label class="form-label">Role</label>
+                                        <input type="text" class="form-control bg-light" value="Administrator (cannot change own role)" readonly>
+                                        <small class="text-muted">You cannot change your own role</small>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch mt-4 pt-3">
+                                        {{ form_widget(form.isActive, {
+                                            'attr': {
+                                                'class': 'form-check-input',
+                                                'role': 'switch'
+                                            }
+                                        }) }}
+                                        {{ form_label(form.isActive, null, {
+                                            'label_attr': {
+                                                'class': 'form-check-label'
+                                            }
+                                        }) }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ path('admin_user_show', {'id': user.id}) }}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-1"></i> Cancel
+                                </a>
+                                <div class="btn-group">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save me-1"></i> Save Changes
+                                    </button>
+                                    <a href="{{ path('admin_user_show', {'id': user.id}) }}" class="btn btn-outline-primary">
+                                        <i class="fas fa-eye me-1"></i> Preview
+                                    </a>
+                                </div>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+
+                    <!-- User Status Card -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-dark text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-bar me-2"></i> User Status
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold">{{ user.isActive ? '✅' : '❌' }}</div>
+                                    <div class="text-muted">Account Status</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-primary">{{ user.highestRole }}</div>
+                                    <div class="text-muted">Current Role</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-success">
+                                        {{ user.createdAt|date('Y') }}
+                                    </div>
+                                    <div class="text-muted">Year Joined</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="display-6 fw-bold text-warning">
+                                        {{ user.updatedAt ? user.updatedAt|date('m/d') : 'N/A' }}
+                                    </div>
+                                    <div class="text-muted">Last Updated</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar: User Info & Actions -->
+                <div class="col-lg-4">
+                    <!-- User Info Card -->
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user-circle me-2"></i> {{ user.fullName }}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <div class="profile-avatar">
+                                    <i class="fas fa-user-circle fa-4x text-primary"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>User ID</span>
+                                    <span class="badge bg-secondary">#{{ user.id }}</span>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Email</span>
+                                    <small>{{ user.email }}</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Joined</span>
+                                    <small>{{ user.createdAt|date('Y-m-d') }}</small>
+                                </div>
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>Account Status</span>
+                                    {% if user.isActive %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Card -->
+                    <div class="card mt-3">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i> Danger Zone
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <!-- Toggle Active Status -->
+                                <form method="post" action="{{ path('admin_user_toggle_active', {'id': user.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle-active' ~ user.id) }}">
+                                    <button type="submit" class="btn btn-{{ user.isActive ? 'warning' : 'success' }} w-100">
+                                        <i class="fas fa-{{ user.isActive ? 'ban' : 'check' }} me-2"></i>
+                                        {{ user.isActive ? 'Deactivate' : 'Activate' }} Account
+                                    </button>
+                                </form>
+
+                                <!-- Send Password Reset -->
+                                <button type="button" class="btn btn-info w-100" data-bs-toggle="modal" data-bs-target="#resetPasswordModal">
+                                    <i class="fas fa-key me-2"></i> Reset Password
+                                </button>
+
+                                <!-- Delete Button (if not current user) -->
+                                {% if user.id != app.user.id %}
+                                <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                    <i class="fas fa-trash me-2"></i> Delete User
+                                </button>
+                                {% else %}
+                                <button type="button" class="btn btn-secondary disabled w-100" title="Cannot delete your own account">
+                                    <i class="fas fa-trash me-2"></i> Delete User
+                                </button>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                                <small>Deleting a user will permanently remove all their data including orders.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role Change Warning -->
+                    {% if user.id != app.user.id %}
+                    <div class="card mt-3">
+                        <div class="card-header bg-warning text-white">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-user-tag me-2"></i> Role Change
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-warning mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <small><strong>Warning:</strong> Changing user roles affects their system permissions immediately.</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+{% if user.id != app.user.id %}
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i> Confirm User Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete user <strong>{{ user.fullName }}</strong>?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>This action cannot be undone!</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>User account will be permanently removed</li>
+                        <li>All user orders will be deleted</li>
+                        <li>User data will be erased from the system</li>
+                        <li>This action is logged in activity logs</li>
+                    </ul>
+                </div>
+                {% if user.isAdmin() %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Admin Account:</strong> You are about to delete an administrator account.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{{ path('admin_user_delete', {'id': user.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ user.id) }}">
+                    <button type="submit" class="btn btn-danger">Yes, Delete User</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-key me-2"></i> Reset Password
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Reset password for <strong>{{ user.fullName }}</strong>?</p>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>How it works:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>User will receive a password reset email</li>
+                        <li>They can set their own new password</li>
+                        <li>You don't need to know their new password</li>
+                        <li>Their current session will be invalidated</li>
+                    </ul>
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <small>This feature requires email configuration to work properly.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info" disabled title="Email configuration required">
+                    Send Reset Link
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const forms = document.querySelectorAll('.needs-validation');
+    Array.from(forms).forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Password change warning
+    const passwordInput = document.querySelector('#user_plainPassword');
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            if (this.value.length > 0) {
+                const warning = document.getElementById('password-change-warning');
+                if (!warning) {
+                    const div = document.createElement('div');
+                    div.id = 'password-change-warning';
+                    div.className = 'alert alert-warning mt-2';
+                    div.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i> Password will be changed';
+                    this.parentNode.appendChild(div);
+                }
+            } else {
+                const warning = document.getElementById('password-change-warning');
+                if (warning) warning.remove();
+            }
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        $('.alert').alert('close');
+    }, 5000);
+});
+</script>
+{% endblock %}
